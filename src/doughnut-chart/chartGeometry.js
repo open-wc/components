@@ -1,17 +1,20 @@
 /** @typedef {{category: import('./OwcDoughnutChart.types.js').OwcDoughnutChartCategory, start: number, end: number}} Slice */
 
+// A fixed local box keeps button clips independent of the chart's size and position.
+export const sliceSize = 100;
+
 /** @param {number} angle @param {number} radius @param {number} width @param {number} height */
 function point(angle, radius, width, height) {
   return [width / 2 + radius * Math.sin(angle), height / 2 - radius * Math.cos(angle)];
 }
 
-/** @param {number} start @param {number} end @param {number} width @param {number} height */
-export function slicePath(start, end, width, height) {
-  const radius = height * 0.45;
+/** @param {{start: number, end: number}} angles */
+export function slicePath({ start, end }) {
+  const radius = sliceSize / 2;
   const inner = radius * 0.75;
   const mid = (start + end) / 2;
   const p = (/** @type {number} */ angle, /** @type {number} */ r) =>
-    point(angle, r, width, height).join(' ');
+    point(angle, r, sliceSize, sliceSize).join(' ');
   return [
     `M ${p(start, radius)}`,
     `A ${radius} ${radius} 0 0 1 ${p(mid, radius)}`,
@@ -20,6 +23,21 @@ export function slicePath(start, end, width, height) {
     `A ${inner} ${inner} 0 0 0 ${p(mid, inner)}`,
     `A ${inner} ${inner} 0 0 0 ${p(start, inner)} Z`,
   ].join(' ');
+}
+
+/** @param {Slice[]} slices */
+export function separateSlices(slices) {
+  // The customer-app reference typically leaves two degrees between neighboring segments.
+  const gap = Math.PI / 90;
+  return slices.map((slice, index) => {
+    const previous = slices[(index + slices.length - 1) % slices.length];
+    const next = slices[(index + 1) % slices.length];
+    const hasRoom = slices.length > 1 && slice.end - slice.start > gap * 2;
+    // Omit both sides of a separator when either neighbor is too small for it.
+    const start = slice.start + (hasRoom && previous.end - previous.start > gap * 2 ? gap / 2 : 0);
+    const end = slice.end - (hasRoom && next.end - next.start > gap * 2 ? gap / 2 : 0);
+    return { category: slice.category, start, end, path: slicePath({ start, end }) };
+  });
 }
 
 /**
