@@ -53,6 +53,21 @@ describe('public doughnut chart', () => {
     );
   });
 
+  it('renders the ring when no center content is supplied', async () => {
+    const chart = await fixture(
+      html`<owc-doughnut-chart .categories=${categories}>
+        <h2 slot="heading">Distribution</h2>
+      </owc-doughnut-chart>`,
+    );
+    chart.style.width = '320px';
+    await waitUntil(() => chart.getBoundingClientRect().height > 100);
+    const canvas = chart.shadowRoot.querySelector('canvas');
+    const ctx = canvas.getContext('2d');
+    expect([
+      ...ctx.getImageData(canvas.width * 0.78, canvas.height * 0.22, 1, 1).data,
+    ]).to.deep.equal([255, 0, 0, 255]);
+  });
+
   it('activates the drawn category by pointer, Enter and Space without changing the total', async () => {
     const chart = await chartFixture();
     const activations = [];
@@ -144,7 +159,7 @@ describe('public doughnut chart', () => {
     chart.style.width = '480px';
     await waitUntil(
       () =>
-        chart.shadowRoot.querySelector('[drawable]').clientWidth === 480 &&
+        chart.shadowRoot.querySelector('.drawing').clientWidth === 480 &&
         [...chart.shadowRoot.querySelectorAll('[part="amount"]')].every(
           label => getComputedStyle(label).visibility === 'visible',
         ),

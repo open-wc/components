@@ -1,4 +1,5 @@
 import { expect, waitUntil } from '@open-wc/testing';
+import { sendMouse } from '@web/test-runner-commands';
 import { category, chartFixture, pixel } from './doughnut.test-browser.helpers.js';
 
 describe('doughnut prepared data states', function () {
@@ -71,11 +72,55 @@ describe('doughnut prepared data states', function () {
       [0.8, 0.8],
       [0.2, 0.2],
       [0.2, 0.8],
+      [0.5, 0.1],
     ]) {
       expect(pixel(chart, x, y)).to.deep.equal([255, 0, 0, 255]);
     }
     expect(chart.shadowRoot.querySelectorAll('button').length).to.equal(1);
     expect(chart.shadowRoot.querySelector('button').getAttribute('aria-label')).to.include('full:');
+  });
+
+  it('leaves transparent non-actionable gaps between slices while retaining their adjacent hit areas', async () => {
+    const chart = await chartFixture([category('a', 1), category('b', 3, '#0000ff')]);
+    expect(pixel(chart, 0.5, 0.1)[3]).to.equal(0);
+    expect(pixel(chart, 0.9, 0.5)[3]).to.equal(0);
+    expect(pixel(chart, 0.9, 0.48)).to.deep.equal([255, 0, 0, 255]);
+    expect(pixel(chart, 0.9, 0.52)).to.deep.equal([0, 0, 255, 255]);
+    const canvas = chart.shadowRoot.querySelector('canvas').getBoundingClientRect();
+    const activations = [];
+    chart.addEventListener('category-activate', event => activations.push(event.detail.categoryId));
+    try {
+      await sendMouse({
+        type: 'click',
+        position: [
+          Math.round(canvas.left + canvas.width * 0.9),
+          Math.round(canvas.top + canvas.height * 0.5),
+        ],
+      });
+      expect(activations).to.deep.equal([]);
+      await sendMouse({
+        type: 'click',
+        position: [
+          Math.round(canvas.left + canvas.width * 0.9),
+          Math.round(canvas.top + canvas.height * 0.52),
+        ],
+      });
+      expect(activations).to.deep.equal(['b']);
+    } finally {
+      await sendMouse({ type: 'move', position: [0, 0] });
+    }
+  });
+
+  it('omits separators beside small slices so their colored area remains visible', async () => {
+    const chart = await chartFixture([category('small', 1), category('large', 179, '#0000ff')]);
+    const angle = Math.PI / 180;
+    expect(pixel(chart, 0.5 + 0.39 * Math.sin(angle), 0.5 - 0.39 * Math.cos(angle))).to.deep.equal([
+      255, 0, 0, 255,
+    ]);
+    expect(pixel(chart, 0.5, 0.1)[3]).to.equal(255);
+    const button = chart.shadowRoot.querySelector('button');
+    button.focus();
+    expect(chart.shadowRoot.activeElement).to.equal(button);
   });
 
   it('preserves twenty equal slices in supplied order, independently of duplicate labels', async () => {

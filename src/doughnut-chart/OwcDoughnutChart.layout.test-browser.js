@@ -1,8 +1,35 @@
-import { expect, nextFrame, waitUntil } from '@open-wc/testing';
-import { setViewport } from '@web/test-runner-commands';
-import { category, chartFixture } from './doughnut.test-browser.helpers.js';
+import { expect, fixture, html, nextFrame, waitUntil } from '@open-wc/testing';
+import { sendMouse, setViewport } from '@web/test-runner-commands';
+import { category, chartFixture, pixel } from './doughnut.test-browser.helpers.js';
 
 describe('doughnut annotations and available space', () => {
+  it('renders an initially wide chart with visible labels and icons', async () => {
+    const icon =
+      'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="16" height="16"%3E%3Ccircle cx="8" cy="8" r="5" fill="white"/%3E%3C/svg%3E';
+    const chart = await fixture(
+      html`<owc-doughnut-chart
+        style="width: 480px"
+        .categories=${[
+          category('a', 25, '#3488a0', { icon }),
+          category('b', 50, '#d88b44', { icon }),
+          category('c', 25, '#9772b5', { icon }),
+        ]}
+      >
+        <h2 slot="heading">Distribution</h2>
+        <strong>100 units</strong>
+        <span>Consumer summary</span>
+      </owc-doughnut-chart>`,
+    );
+    await waitUntil(() => chart.getBoundingClientRect().height > 100);
+    await waitUntil(() =>
+      [...chart.shadowRoot.querySelectorAll('[part="amount"]')].every(
+        label => getComputedStyle(label).visibility === 'visible',
+      ),
+    );
+    expect(chart.shadowRoot.querySelectorAll('img')).to.have.length(3);
+    expect(chart.shadowRoot.querySelectorAll('button')).to.have.length(3);
+  });
+
   it('moves a bottom amount clear of the ring when there is room beside it', async () => {
     const chart = await chartFixture([category('a', 1, '#3488a0', { amount: '€ 1.000,00' })]);
     await document.fonts.ready;
@@ -39,7 +66,7 @@ describe('doughnut annotations and available space', () => {
     await waitUntil(() => chart.shadowRoot.querySelector('canvas').clientWidth === 480);
     await nextFrame();
     await nextFrame();
-    const initial = chart.shadowRoot.querySelector('[part="amount"]').style.left;
+    const initial = chart.shadowRoot.querySelector('[part="amount"]').getBoundingClientRect().left;
     for (let step = 1; step <= 30; step += 1) {
       const values = [2500 + Math.round((3500 * step) / 30), 2500 + Math.round((500 * step) / 30)];
       values.push(10000 - values[0] - values[1]);
@@ -58,18 +85,22 @@ describe('doughnut annotations and available space', () => {
         getComputedStyle(chart.shadowRoot.querySelector('[part="leader-lines"]')).visibility,
       ).to.equal('visible');
     }
-    expect(chart.shadowRoot.querySelector('[part="amount"]').style.left).not.to.equal(initial);
+    expect(
+      chart.shadowRoot.querySelector('[part="amount"]').getBoundingClientRect().left,
+    ).not.to.equal(initial);
     const label = chart.shadowRoot.querySelector('[data-category-id="home"][part="amount"]');
     const points = chart.shadowRoot.querySelectorAll('polyline')[2].points;
     const elbow = points.getItem(1);
     const end = points.getItem(2);
     const x = (elbow.x + end.x) / 2;
     const y = (elbow.y + end.y) / 2;
+    const canvas = chart.shadowRoot.querySelector('canvas').getBoundingClientRect();
+    const box = label.getBoundingClientRect();
     expect(
-      x > label.offsetLeft &&
-        x < label.offsetLeft + label.offsetWidth &&
-        y > label.offsetTop &&
-        y < label.offsetTop + label.offsetHeight,
+      x > box.left - canvas.left &&
+        x < box.right - canvas.left &&
+        y > box.top - canvas.top &&
+        y < box.bottom - canvas.top,
       'the leader must not strike through the top amount',
     ).to.equal(false);
   });
@@ -120,6 +151,33 @@ describe('doughnut annotations and available space', () => {
     expect(chart.shadowRoot.querySelectorAll('img').length).to.equal(1);
     expect(chart.shadowRoot.querySelector('img').alt).to.equal('');
     expect(chart.shadowRoot.querySelectorAll('button').length).to.equal(2);
+  });
+
+  it('moves icon pixels with their slice and activates that slice at the drawn icon', async () => {
+    const icon =
+      'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="16" height="16"%3E%3Ccircle cx="8" cy="8" r="5" fill="white"/%3E%3C/svg%3E';
+    const chart = await chartFixture([
+      category('a', 1, '#800000', { icon }),
+      category('b', 3, '#000080'),
+    ]);
+    const iconX = (160 + 126 / Math.SQRT2) / 320;
+    const initialY = (160 - 126 / Math.SQRT2) / 320;
+    await waitUntil(() => pixel(chart, iconX, initialY)[1] === 255);
+    chart.categories = [category('a', 3, '#800000', { icon }), category('b', 1, '#000080')];
+    const targetY = (160 + 126 / Math.SQRT2) / 320;
+    await waitUntil(() => pixel(chart, iconX, targetY)[1] === 255);
+    expect(pixel(chart, iconX, initialY)[1]).to.equal(0);
+    const activations = [];
+    chart.addEventListener('category-activate', event => activations.push(event.detail.categoryId));
+    const canvas = chart.shadowRoot.querySelector('canvas').getBoundingClientRect();
+    await sendMouse({
+      type: 'click',
+      position: [
+        Math.round(canvas.left + canvas.width * iconX),
+        Math.round(canvas.top + canvas.height * targetY),
+      ],
+    });
+    expect(activations).to.deep.equal(['a']);
   });
 
   for (const width of [320, 390, 1280]) {

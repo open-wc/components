@@ -12,6 +12,14 @@ labels, leader lines and optional icons to the available space. Isolate instance
 failures. Include generic inline and standalone demos for chart data, icons and angle animation.
 Draw colored sectors directly with Canvas 2D paths while retaining matching native HTML controls,
 and reposition outer amounts clear of curved edges as their slice angles change.
+Place individual HTML labels, icons, center content and native slice controls with canvas draw
+coordinates, preserving text selection and interaction geometry as the chart resizes or animates.
+Share a fixed local slice path between canvas fills and native button clips; scale and position
+the slice controls through the canvas instead of sizing every button to the chart.
+Restore the design's small transparent gaps between segments, including matching button hit
+areas. Omit separators beside tiny slices and keep single-category rings continuous.
+Wait for newly visible HTML snapshots to become drawable instead of hiding an otherwise working
+chart during its initial annotation layout.
 Ease changes to existing category values automatically over 400 ms, including icons, labels and
 hit areas. Retarget interrupted transitions from their current position, respect reduced motion,
 and apply initial, structural, empty and all-zero updates immediately. Supplied formatted amounts

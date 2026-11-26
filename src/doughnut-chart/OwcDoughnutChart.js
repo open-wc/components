@@ -2,13 +2,13 @@ import { LitElement, css, html, nothing, svg } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { ensureCanvasSupport } from './canvasSupport.js';
-import { annotationsFor, slicePath } from './chartGeometry.js';
+import { annotationsFor, separateSlices, sliceSize } from './chartGeometry.js';
 
 /** @typedef {import('./OwcDoughnutChart.types.js').OwcDoughnutChartCategory} Category */
 /** @typedef {CanvasRenderingContext2D & { drawElementImage(element: Element, x: number, y: number, width: number, height: number): void }} DrawableContext */
 /** @typedef {HTMLCanvasElement & { requestPaint(): void }} DrawableCanvas */
 
-// Canvas paths and HTML hit areas share geometry; drawElementImage adds HTML content and semantics.
+// Canvas places each drawable; CSS handles its appearance and internal text layout.
 /**
  * A doughnut chart for prepared, ordered categories. Financial preparation and navigation are
  * consumer-owned. Requires native HTML-in-Canvas or the automatically loaded runtime polyfill.
@@ -271,6 +271,7 @@ export class OwcDoughnutChart extends LitElement {
       this._layoutFrame = undefined;
     }
     clearTimeout(this._paintTimeout);
+    this._paintTimeout = undefined;
     this._wiredCanvas?.removeEventListener('paint', this._paint);
     this._wiredCanvas = undefined;
   }
@@ -287,7 +288,7 @@ export class OwcDoughnutChart extends LitElement {
       return;
     }
     const canvas = this.renderRoot.querySelector('canvas');
-    const drawing = this.renderRoot.querySelector('[drawable]');
+    const drawing = this.renderRoot.querySelector('.drawing');
     if (!canvas || !drawing) {
       return;
     }
@@ -296,24 +297,91 @@ export class OwcDoughnutChart extends LitElement {
       if (!ctx) {
         throw new Error('Canvas context unavailable');
       }
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      // Rasterize the colored curves directly at the backing-store resolution. The transparent
-      // HTML controls use the same paths for hit testing, with icons and text drawn on top.
-      ctx.save();
+      ctx.reset();
       ctx.scale(canvas.width / this._width, canvas.height / this._height);
       const controls = drawing.querySelectorAll('.slice');
-      this._slices.forEach(({ start, end }, index) => {
-        const style = getComputedStyle(controls[index]);
+      const slices = this._slices;
+      const diameter = this._ringHeight * 0.9;
+      ctx.save();
+      ctx.translate((this._width - diameter) / 2, (this._ringHeight - diameter) / 2);
+      ctx.scale(diameter / sliceSize, diameter / sliceSize);
+      slices.forEach(({ path }, index) => {
+        const control = controls[index];
+        const style = getComputedStyle(control);
         ctx.fillStyle = style.color;
         ctx.filter = style.filter;
-        ctx.fill(new Path2D(slicePath(start, end, this._width, this._ringHeight)));
+        ctx.fill(new Path2D(path));
+        // Drawing the real control registers its clipped hit area and native focus semantics.
+        ctx.drawElementImage(control, 0, 0, sliceSize, sliceSize);
       });
       ctx.restore();
-      ctx.drawElementImage(drawing, 0, 0, canvas.width, canvas.height);
+      ctx.filter = 'none';
+      this._paintAnnotations(ctx, drawing);
       clearTimeout(this._paintTimeout);
+      this._paintTimeout = undefined;
       this._rendered = true;
-    } catch {
+    } catch (error) {
+      // Newly visible drawables can need another paint before their first snapshot is ready.
+      if (error instanceof DOMException && error.name === 'InvalidStateError') {
+        this._paintTimeout ??= setTimeout(() => this._fail(), 5000);
+        this._requestPaint();
+        return;
+      }
       this._fail();
+    }
+  }
+
+  /** @param {DrawableContext} ctx @param {Element} drawing */
+  _paintAnnotations(ctx, drawing) {
+    const radius = this._ringHeight * 0.45;
+    const neutral = drawing.querySelector('.neutral');
+    if (neutral) {
+      ctx.drawElementImage(
+        neutral,
+        this._width / 2 - radius,
+        this._ringHeight / 2 - radius,
+        radius * 2,
+        radius * 2,
+      );
+    }
+    const { annotations } = annotationsFor(
+      this._slices,
+      this._width,
+      this._ringHeight,
+      this._labelSizes,
+    );
+    const controls = drawing.querySelectorAll('.slice');
+    const labels = drawing.querySelectorAll('.amount-label');
+    annotations.forEach((annotation, index) => {
+      const icon = controls[index].querySelector('img');
+      if (icon) {
+        ctx.filter = getComputedStyle(controls[index]).filter;
+        ctx.drawElementImage(icon, annotation.iconX - 8, annotation.iconY - 8, 16, 16);
+        ctx.filter = 'none';
+      }
+    });
+    const leaders = drawing.querySelector('.leaders');
+    if (this._showLabels && leaders) {
+      ctx.drawElementImage(leaders, 0, 0, this._width, this._height);
+      annotations.forEach((annotation, index) => {
+        ctx.drawElementImage(
+          labels[index],
+          annotation.left,
+          annotation.top,
+          annotation.width,
+          annotation.height,
+        );
+      });
+    }
+    const summary = /** @type {HTMLElement} */ (drawing.querySelector('.summary'));
+    if (summary.offsetWidth > 0 && summary.offsetHeight > 0) {
+      ctx.drawElementImage(
+        summary,
+        (this._width - summary.offsetWidth) / 2,
+        this._summaryBelow ? this._ringHeight + 12 : (this._ringHeight - summary.offsetHeight) / 2,
+        summary.offsetWidth,
+        summary.offsetHeight,
+      );
     }
   }
 
@@ -396,13 +464,14 @@ export class OwcDoughnutChart extends LitElement {
   get _slices() {
     const total = this.categories.reduce((sum, category) => sum + category.value, 0);
     let angle = 0;
-    return this.categories
+    const slices = this.categories
       .map((category, index) => {
         const start = angle;
         angle += (this._fractions?.[index] ?? category.value / total) * Math.PI * 2;
         return { category, start, end: angle };
       })
       .filter(({ category }, index) => category.value > 0 || (this._fractions?.[index] ?? 0) > 0);
+    return separateSlices(slices);
   }
 
   get _dataState() {
@@ -467,7 +536,6 @@ export class OwcDoughnutChart extends LitElement {
           >
             <div
               class="drawing"
-              drawable=""
               style=${styleMap({ width: `${this._width}px`, height: `${this._height}px` })}
               @pointerover=${this._requestPaint}
               @pointerout=${this._requestPaint}
@@ -478,10 +546,9 @@ export class OwcDoughnutChart extends LitElement {
                 state === 'zero'
                   ? html`<div
                       class="neutral"
+                      drawable=""
                       aria-hidden="true"
                       style=${styleMap({
-                        left: `${this._width / 2 - radius}px`,
-                        top: `${this._ringHeight / 2 - radius}px`,
                         width: `${2 * radius}px`,
                         height: `${2 * radius}px`,
                         borderWidth: `${radius * 0.25}px`,
@@ -492,30 +559,22 @@ export class OwcDoughnutChart extends LitElement {
               ${repeat(
                 slices,
                 slice => slice.category.id,
-                ({ category, start, end }) => {
+                ({ category, path }) => {
                   const style = styleMap({
                     color: category.color,
-                    width: `${this._width}px`,
-                    height: `${this._ringHeight}px`,
-                    clipPath: `path('${slicePath(start, end, this._width, this._ringHeight)}')`,
+                    clipPath: `path('${path}')`,
                   });
                   const label = `${category.label}: ${category.amount}; ${this.context}`;
                   const annotation = annotations.find(item => item.id === category.id);
                   const icon =
                     category.icon && annotation?.showIcon
-                      ? html`<img
-                          alt=""
-                          src=${category.icon}
-                          style=${styleMap({
-                            left: `${annotation.iconX - 8}px`,
-                            top: `${annotation.iconY - 8}px`,
-                          })}
-                        />`
+                      ? html`<img drawable="" alt="" src=${category.icon} />`
                       : nothing;
                   return category.actionable
                     ? html`<button
                         type="button"
                         class="slice"
+                        drawable=""
                         data-category-id=${category.id}
                         style=${style}
                         aria-label=${label}
@@ -523,13 +582,20 @@ export class OwcDoughnutChart extends LitElement {
                       >
                         ${icon}
                       </button>`
-                    : html`<div class="slice" style=${style} role="img" aria-label=${label}>
+                    : html`<div
+                        class="slice"
+                        drawable=""
+                        style=${style}
+                        role="img"
+                        aria-label=${label}
+                      >
                         ${icon}
                       </div>`;
                 },
               )}
               <svg
                 class="leaders"
+                drawable=""
                 part="leader-lines"
                 aria-hidden="true"
                 style=${styleMap({ visibility: this._showLabels ? 'visible' : 'hidden' })}
@@ -537,15 +603,13 @@ export class OwcDoughnutChart extends LitElement {
                 ${annotations.map(item => svg`<polyline points=${item.points}></polyline>`)}
               </svg>
               ${slices.map(({ category }) => {
-                const label = annotations.find(item => item.id === category.id);
                 return html`<span
                   class="amount-label"
+                  drawable=""
                   part="amount"
                   data-category-id=${category.id}
                   aria-hidden="true"
                   style=${styleMap({
-                    left: `${label?.left ?? 0}px`,
-                    top: `${label?.top ?? 0}px`,
                     visibility: this._showLabels ? 'visible' : 'hidden',
                   })}
                   >${category.amount}</span
@@ -553,14 +617,10 @@ export class OwcDoughnutChart extends LitElement {
               })}
               <div
                 class="summary"
+                drawable=""
                 part="center"
                 style=${styleMap({
-                  left: this._summaryBelow ? '8px' : `${(this._width - inside) / 2}px`,
-                  top: this._summaryBelow
-                    ? `${this._ringHeight + 12}px`
-                    : `${this._ringHeight / 2}px`,
                   width: this._summaryBelow ? `${this._width - 16}px` : `${inside}px`,
-                  transform: this._summaryBelow ? 'none' : 'translateY(-50%)',
                 })}
               >
                 <slot @slotchange=${this._scheduleLayout}></slot>
@@ -604,11 +664,16 @@ export class OwcDoughnutChart extends LitElement {
       font-family: inherit;
       color: inherit;
     }
+    [drawable] {
+      /* Stage snapshots at the origin; drawElementImage supplies their actual positions. */
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
     .slice {
       position: absolute;
-      inset: 0;
-      width: 320px;
-      height: 320px;
+      width: ${sliceSize}px;
+      height: ${sliceSize}px;
       padding: 0;
       border: 0;
       background: transparent;
@@ -626,6 +691,8 @@ export class OwcDoughnutChart extends LitElement {
       position: absolute;
       width: 16px;
       height: 16px;
+      /* Keep decorative drawables out of hit testing, including the polyfill's hit layer. */
+      pointer-events: none !important;
     }
     .neutral {
       position: absolute;
@@ -641,7 +708,7 @@ export class OwcDoughnutChart extends LitElement {
       fill: none;
       stroke: currentColor;
       stroke-width: 1px;
-      pointer-events: none;
+      pointer-events: none !important;
     }
     .amount-label {
       position: absolute;
