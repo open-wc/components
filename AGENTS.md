@@ -12,10 +12,9 @@ Triage uses the default canonical labels: `needs-triage`, `needs-info`, `ready-f
 
 Domain docs use a single-context layout: root `GLOSSARY.md` plus `docs/adr/`. See `docs/agents/domain.md`.
 
-### Commit messages
+### Coding style
 
-Commit messages should start with `feat:`, `fix:`, or `chore:`. If a commit targets a specific feature or area, include it in parentheses before the colon, for example `feat(table):`, `fix(json-form):`, or `chore(docs):`.
-If a commit targets a specific issue, reference that issue in the commit message.
+General conventions come from the shared `coding-style` skill; this repo's additions and exceptions, including its commit message rules, are in `docs/agents/coding-style.md`.
 
 ### Public package changes
 
