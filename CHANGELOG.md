@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.4.1
+
+### Patch Changes
+
+- 35c37be: Give DetailCard a public focus method, configurable heading level, static summaries
+  when details are absent, and `card-toggle` notifications forwarded from Web Awesome.
+  Retain hidden panel content and return focus to the summary on collapse.
+  Keep Web Awesome's `wa-details` for keyboard activation, disclosure semantics and
+  expansion animation; isolate nested disclosures and panel actions. Delegate `show()`
+  to Web Awesome for navigation, and respect reduced motion. The application owns focus
+  recovery after content removal or static/expandable mode changes. Notifications follow
+  Web Awesome's update timing; rapid property assignments may coalesce. Existing slots,
+  styling parts and `open` assignments remain supported. Consumers using private
+  shadow roots should use `focus()`, `show()`, `open` and `card-toggle` instead.
+- 072a956: Add `action-card/OwcActionCard.js` and `action-card/define/owc-action-card.js` for a leading icon, heading/body stack and optional full-width actions. Slots preserve caller-owned heading levels and native link/button behavior; CSS parts and surface properties support application themes.
+
+  Consumers of the unreleased flat `OwcActionCard.js` and `define/owc-action-card.js` entry points must update their imports to those grouped paths. The existing wildcard export resolves the runtime files and generated declarations; no flat aliases are retained.
+
+- 072a956: Extend `OwcDetailCard` with optional heading, description, value and value-description slots, plus CSS parts for the summary layout. Existing text/detail slots retain precedence and compatibility, while the new slots own the repeated two-column text stacks.
+
 ## 0.4.0
 
 ### Minor Changes
