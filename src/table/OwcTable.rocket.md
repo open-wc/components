@@ -22,7 +22,7 @@ import '@open-wc/components/register/de.js';
 import '@open-wc/components/define/owc-table.js';
 const personData = [
   {
-    id: '0013X00002eOb5BQAS',
+    id: 'rec-0001',
     firstName: 'Julian',
     lastName: 'Schmidt',
     profession: 'Teacher',
@@ -34,7 +34,7 @@ const personData = [
     hobbies: ['Reading', 'Hiking', 'Photography'],
   },
   {
-    id: '0013X00002eP8qsQAC',
+    id: 'rec-0002',
     firstName: 'Sophie',
     lastName: 'Wagner',
     profession: 'Developer',
@@ -46,7 +46,7 @@ const personData = [
     hobbies: ['Cooking', 'Traveling', 'Music'],
   },
   {
-    id: '0013X00002eP8sDQAS',
+    id: 'rec-0003',
     firstName: 'Jonas',
     lastName: 'Gruber',
     profession: '',
@@ -60,7 +60,7 @@ const personData = [
 ];
 
 const person = {
-  id: '0013X00002eOb5BQAS',
+  id: 'rec-0001',
   firstName: 'Huber',
   lastName: 'Schmidt',
   profession: 'Teacher',
@@ -1164,7 +1164,7 @@ export const showDetailsProgrammatically = () => {
   return html`
     <owc-table
       render-mode="detail"
-      .openDetails=${['0013X00002eOb5BQAS', '0013X00002eP8qsQAC', '0013X00002eP8sDQAS']}
+      .openDetails=${['rec-0001', 'rec-0002', 'rec-0003']}
       .renderDetail=${row => html`
         <div style="padding:16px;">
           <h4>${row.firstName} ${row.lastName}</h4>

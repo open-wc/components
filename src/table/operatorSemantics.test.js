@@ -13,10 +13,10 @@ describe('evaluateOperator', () => {
   });
 
   it('02: includes matches case-insensitively and stringifies numbers', () => {
-    assert.equal(evaluateOperator('Standard Life', 'life', 'includes'), true);
+    assert.equal(evaluateOperator('Blood Orange', 'orange', 'includes'), true);
     assert.equal(evaluateOperator(12345, '234', 'includes'), true);
-    assert.equal(evaluateOperator('Standard', 'life', 'includes'), false);
-    assert.equal(evaluateOperator('Standard Life', 'life', 'notIncludes'), false);
+    assert.equal(evaluateOperator('Blood', 'orange', 'includes'), false);
+    assert.equal(evaluateOperator('Blood Orange', 'orange', 'notIncludes'), false);
   });
 
   it('03: isEmpty is truthiness-based', () => {

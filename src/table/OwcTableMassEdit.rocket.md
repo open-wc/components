@@ -23,7 +23,7 @@ import '@open-wc/components/define/owc-table-info.js';
 
 const personData = [
   {
-    id: '0013X00002eOb5BQAS',
+    id: 'rec-0001',
     firstName: 'Robert',
     lastName: 'Lombart',
     profession: 'Teacher',
@@ -31,7 +31,7 @@ const personData = [
     age: 30,
   },
   {
-    id: '0013X00002eP8qsQAC',
+    id: 'rec-0002',
     firstName: 'Sarah',
     lastName: 'Arlon',
     profession: 'Developer',
@@ -39,7 +39,7 @@ const personData = [
     age: 10,
   },
   {
-    id: '0013X00002eP8sDQAS',
+    id: 'rec-0003',
     firstName: 'Grace',
     lastName: 'Annerer',
     profession: '',

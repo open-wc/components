@@ -116,19 +116,19 @@ describe('resolveNestedFilters ', () => {
     assert.equal(result2.length, 1); // Max
   });
 
-  it('07b: can filter an array property sub property to Haushalt', async () => {
+  it('07b: can filter an array property sub property to Bakery', async () => {
     /** @type {TestNestedFilters} */
     const filter = jsonToFilter([
-      { field: 'contractList[].product.category', operator: 'equal', value: 'Haushalt' },
+      { field: 'contractList[].product.category', operator: 'equal', value: 'Bakery' },
     ]);
     const result = testRows.filter(filter);
     assert.equal(result.length, 2); // Peter and Max
   });
 
-  it('07c: can filter an array property sub property to Unfallversicherung', async () => {
+  it('07c: can filter an array property sub property to Dairy', async () => {
     /** @type {TestNestedFilters} */
     const filter = jsonToFilter([
-      { field: 'contractList[].product.category', operator: 'equal', value: 'Unfallversicherung' },
+      { field: 'contractList[].product.category', operator: 'equal', value: 'Dairy' },
     ]);
     const result = testRows.filter(filter);
     assert.equal(result.length, 1); // Max
@@ -137,7 +137,7 @@ describe('resolveNestedFilters ', () => {
   it('07d: can filter an AND for multiple array properties', async () => {
     /** @type {TestNestedFilters} */
     const filter = jsonToFilter([
-      { field: 'contractList[].product.category', operator: 'equal', value: 'Haushalt' },
+      { field: 'contractList[].product.category', operator: 'equal', value: 'Bakery' },
       { field: 'contractList[].paymentAmount', operator: 'greaterThan', value: 50 },
     ]);
     const result = testRows.filter(filter);
@@ -150,7 +150,7 @@ describe('resolveNestedFilters ', () => {
       {
         field: 'contractList[].product.category',
         operator: 'equal',
-        value: ['Haushalt', 'Lebensversicherung'],
+        value: ['Bakery', 'Preserves'],
       },
       { field: 'contractList[].paymentAmount', operator: 'greaterThan', value: 50 },
     ]);
@@ -165,7 +165,7 @@ describe('resolveNestedFilters ', () => {
         {
           field: 'contractList[].product.category',
           operator: 'equal',
-          value: 'Lebensversicherung',
+          value: 'Preserves',
         },
         { field: 'contractList[].jbp', operator: 'greaterThan', value: 100 },
       ],
@@ -207,17 +207,17 @@ describe('resolveNestedFilters ', () => {
         {
           field: 'name',
           operator: 'includes',
-          value: 'UNIQA',
+          value: 'Cherry',
         },
         {
           field: 'contractList[].product.name',
           operator: 'includes',
-          value: 'UNIQA',
+          value: 'Cherry',
         },
       ],
     ]);
     const result = testRows.filter(filter);
-    assert.equal(result.length, 1); // 1 uniqa contract
+    assert.equal(result.length, 1); // 1 cherry contract
   });
 
   it('51: can filter multiple values', async () => {
@@ -281,12 +281,12 @@ describe('resolveNestedFilters ', () => {
         field: 'contractList',
         operator: 'some',
         value: [
-          { field: 'product.category', operator: 'equal', value: 'Haushalt' },
+          { field: 'product.category', operator: 'equal', value: 'Bakery' },
           { field: 'paymentAmount', operator: 'greaterThan', value: 50 },
         ],
       },
     ]);
     const result = testRows.filter(filter);
-    assert.equal(result.length, 1); // 1 uniqa contract
+    assert.equal(result.length, 1); // 1 cherry contract
   });
 });

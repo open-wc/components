@@ -6,11 +6,11 @@ customElements.define('owc-autocomplete', OwcAutocomplete);
 customElements.define('owc-table', OwcTable);
 
 const data = [
-  { label: 'VAV', value: '100' },
-  { label: 'Standard Life', value: '101' },
-  { label: 'UNIQA', value: '102' },
-  { label: 'Zürich', value: '103' },
-  { label: 'Helvetia', value: '104' },
+  { label: 'Apricot', value: '100' },
+  { label: 'Blood Orange', value: '101' },
+  { label: 'Cherry', value: '102' },
+  { label: 'Açaí', value: '103' },
+  { label: 'Elderberry', value: '104' },
 ];
 
 /**
@@ -180,13 +180,13 @@ describe('owc-autocomplete', () => {
   it('renders label, placeholder and hint', async () => {
     const el = await fixture(
       html`<owc-autocomplete
-        label="Insurer"
+        label="Fruit"
         placeholder="Choose one..."
         hint="Required for contracts"
         .data=${data}
       ></owc-autocomplete>`,
     );
-    expect(el.shadowRoot.querySelector('label').textContent).to.include('Insurer');
+    expect(el.shadowRoot.querySelector('label').textContent).to.include('Fruit');
     expect(el.shadowRoot.querySelector('#placeholder').textContent).to.equal('Choose one...');
     expect(el.shadowRoot.querySelector('#hint').textContent).to.include('Required for contracts');
   });
@@ -223,11 +223,11 @@ describe('owc-autocomplete', () => {
     const el = await fixture(html`<owc-autocomplete .data=${data}></owc-autocomplete>`);
     await open(el);
     expect(renderedOptionLabels(el)).to.deep.equal([
-      'VAV',
-      'Standard Life',
-      'UNIQA',
-      'Zürich',
-      'Helvetia',
+      'Apricot',
+      'Blood Orange',
+      'Cherry',
+      'Açaí',
+      'Elderberry',
     ]);
   });
 
@@ -268,8 +268,8 @@ describe('owc-autocomplete', () => {
   it('filters options when typing in the search input', async () => {
     const el = await fixture(html`<owc-autocomplete .data=${data}></owc-autocomplete>`);
     await open(el);
-    await search(el, 'uni');
-    expect(el.processedData).to.deep.equal([{ label: 'UNIQA', value: '102' }]);
+    await search(el, 'cher');
+    expect(el.processedData).to.deep.equal([{ label: 'Cherry', value: '102' }]);
     await search(el, '');
     expect(el.processedData.length).to.equal(data.length);
   });
@@ -281,7 +281,7 @@ describe('owc-autocomplete', () => {
     setTimeout(() => option.click());
     await oneEvent(el, 'change');
     expect(el.value).to.equal('100');
-    expect(el.valueLabel).to.equal('VAV');
+    expect(el.valueLabel).to.equal('Apricot');
     expect(el.open).to.equal(false);
   });
 
@@ -289,7 +289,7 @@ describe('owc-autocomplete', () => {
     const el = await fixture(html`<owc-autocomplete .data=${data}></owc-autocomplete>`);
     setTimeout(() => el.handleOptionAction('102'));
     const event = await oneEvent(el, 'autocomplete-selection');
-    expect(event.detail).to.deep.equal({ label: 'UNIQA', value: '102' });
+    expect(event.detail).to.deep.equal({ label: 'Cherry', value: '102' });
   });
 
   it('collects multiple selections into a value array', async () => {
@@ -318,7 +318,7 @@ describe('owc-autocomplete', () => {
     );
     await el.updateComplete;
     const tags = [...el.shadowRoot.querySelectorAll('wa-tag')];
-    expect(tags.map(tag => tag.textContent.trim())).to.deep.equal(['VAV', 'UNIQA']);
+    expect(tags.map(tag => tag.textContent.trim())).to.deep.equal(['Apricot', 'Cherry']);
   });
 
   it('keeps rendering tags for selections that are filtered out of the dropdown', async () => {
@@ -326,9 +326,9 @@ describe('owc-autocomplete', () => {
       html`<owc-autocomplete multiple value="100 102" .data=${data}></owc-autocomplete>`,
     );
     await open(el);
-    await search(el, 'uni');
+    await search(el, 'cher');
     const tags = [...el.shadowRoot.querySelectorAll('wa-tag')];
-    expect(tags.map(tag => tag.textContent.trim())).to.deep.equal(['VAV', 'UNIQA']);
+    expect(tags.map(tag => tag.textContent.trim())).to.deep.equal(['Apricot', 'Cherry']);
   });
 
   it('collapses overflowing tags into a +N tag (max-options-visible)', async () => {
@@ -342,7 +342,11 @@ describe('owc-autocomplete', () => {
     );
     await el.updateComplete;
     const tags = [...el.shadowRoot.querySelectorAll('wa-tag')];
-    expect(tags.map(tag => tag.textContent.trim())).to.deep.equal(['VAV', 'Standard Life', '+2']);
+    expect(tags.map(tag => tag.textContent.trim())).to.deep.equal([
+      'Apricot',
+      'Blood Orange',
+      '+2',
+    ]);
   });
 
   it('removes a selection when its tag fires wa-remove', async () => {
@@ -413,7 +417,7 @@ describe('owc-autocomplete', () => {
   it('Enter selects the only remaining filtered option', async () => {
     const el = await fixture(html`<owc-autocomplete .data=${data}></owc-autocomplete>`);
     await open(el);
-    await search(el, 'helv');
+    await search(el, 'elder');
     setTimeout(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })));
     await oneEvent(el, 'change');
     expect(el.value).to.equal('104');
@@ -444,7 +448,7 @@ describe('owc-autocomplete', () => {
     await open(el);
     el.fillMode = true;
     await el.updateComplete;
-    await search(el, '100 Helvetia 102');
+    await search(el, '100 Elderberry 102');
     expect(el.value).to.deep.equal(['100', '104', '102']);
   });
 

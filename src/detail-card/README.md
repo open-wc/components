@@ -17,10 +17,10 @@ import '@open-wc/components/define/owc-detail-card.js';
 
 ```js
 html`<owc-detail-card accent-color="#2563eb">
-  <wa-icon slot="icon" name="shield"></wa-icon>
-  <div slot="text">Liability insurance</div>
+  <wa-icon slot="icon" name="cloud"></wa-icon>
+  <div slot="text">Team plan</div>
   <div slot="detail">€ 12,50 / month</div>
-  Full contract details ...
+  Full plan details ...
 </owc-detail-card>`;
 ```
 

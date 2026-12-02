@@ -9,7 +9,7 @@ describe('detail card public disclosure contract', () => {
       html`<owc-detail-card
         heading-level="3"
         @card-toggle=${event => transitions.push(event.detail.open)}
-        ><span slot="heading">Accident insurance</span><input aria-label="Draft"
+        ><span slot="heading">Project settings</span><input aria-label="Draft"
       /></owc-detail-card>`,
     );
     expect(transitions).to.deep.equal([]);

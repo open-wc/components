@@ -186,7 +186,8 @@ describe('doughnut annotations and available space', () => {
       const chart = await chartFixture([category('a', 1), category('b', 3, '#0000ff')]);
       chart.style.width = `${width}px`;
       const heading = chart.querySelector('h2');
-      heading.textContent = 'Versicherungsprämien und langfristige Vermögensverteilung';
+      heading.textContent =
+        'Durchschnittliche Niederschlagsmengen und langfristige Temperaturverteilung';
       const center = chart.querySelector('strong');
       center.style.fontSize = '32px';
       center.textContent = '€ 123.456.789.012.345,67';

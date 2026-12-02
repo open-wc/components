@@ -16,8 +16,8 @@ html`<owc-input-autofill
   label="ID of a company"
   @change=${ev => console.log(ev.target.value)}
   .data=${[
-    { label: 'VAV', value: '100' },
-    { label: 'Standard Life', value: '101' },
+    { label: 'Apricot', value: '100' },
+    { label: 'Blood Orange', value: '101' },
   ]}
 ></owc-input-autofill>`;
 ```

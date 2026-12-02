@@ -3,10 +3,10 @@ import { strict as assert } from 'node:assert';
 import { filterOptionsByLabel } from './filterOptionsByLabel.js';
 
 const data = [
-  { label: 'VAV', value: '100' },
-  { label: 'Standard Life', value: '101' },
-  { label: 'UNIQA', value: '102' },
-  { label: 'Zürich', value: '103' },
+  { label: 'Apricot', value: '100' },
+  { label: 'Blood Orange', value: '101' },
+  { label: 'Cherry', value: '102' },
+  { label: 'Açaí', value: '103' },
 ];
 
 describe('filterOptionsByLabel', () => {
@@ -15,18 +15,18 @@ describe('filterOptionsByLabel', () => {
   });
 
   it('02: matches labels case-insensitively', () => {
-    assert.deepEqual(filterOptionsByLabel(data, 'uniqa'), [{ label: 'UNIQA', value: '102' }]);
-    assert.deepEqual(filterOptionsByLabel(data, 'VAV'), [{ label: 'VAV', value: '100' }]);
+    assert.deepEqual(filterOptionsByLabel(data, 'cherry'), [{ label: 'Cherry', value: '102' }]);
+    assert.deepEqual(filterOptionsByLabel(data, 'Apricot'), [{ label: 'Apricot', value: '100' }]);
   });
 
   it('03: matches substrings anywhere in the label', () => {
-    assert.deepEqual(filterOptionsByLabel(data, 'life'), [
-      { label: 'Standard Life', value: '101' },
+    assert.deepEqual(filterOptionsByLabel(data, 'orange'), [
+      { label: 'Blood Orange', value: '101' },
     ]);
   });
 
   it('04: matches non-ascii labels', () => {
-    assert.deepEqual(filterOptionsByLabel(data, 'zür'), [{ label: 'Zürich', value: '103' }]);
+    assert.deepEqual(filterOptionsByLabel(data, 'aça'), [{ label: 'Açaí', value: '103' }]);
   });
 
   it('05: returns an empty list when nothing matches', () => {
@@ -43,8 +43,14 @@ describe('filterOptionsByLabel', () => {
 
   it('07: skips empty rows instead of throwing', () => {
     const withHoles = /** @type {Array<Record<string, unknown>>} */ (
-      /** @type {unknown} */ ([{ label: 'VAV', value: '100' }, null, { label: null, value: '101' }])
+      /** @type {unknown} */ ([
+        { label: 'Apricot', value: '100' },
+        null,
+        { label: null, value: '101' },
+      ])
     );
-    assert.deepEqual(filterOptionsByLabel(withHoles, 'vav'), [{ label: 'VAV', value: '100' }]);
+    assert.deepEqual(filterOptionsByLabel(withHoles, 'apricot'), [
+      { label: 'Apricot', value: '100' },
+    ]);
   });
 });

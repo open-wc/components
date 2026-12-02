@@ -13,12 +13,12 @@ import '@open-wc/components/define/owc-autocomplete.js';
 
 ```js
 html`<owc-autocomplete
-  label="Insurer"
+  label="Fruit"
   @change=${ev => console.log(ev.currentTarget.value)}
   .data=${[
-    { label: 'VAV', value: '100' },
-    { label: 'Standard Life', value: '101' },
-    { label: 'UNIQA', value: '102' },
+    { label: 'Apricot', value: '100' },
+    { label: 'Blood Orange', value: '101' },
+    { label: 'Cherry', value: '102' },
   ]}
 ></owc-autocomplete>`;
 ```

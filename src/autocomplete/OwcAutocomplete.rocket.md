@@ -35,9 +35,9 @@ export const singleSelect = () => {
   return html`
     <owc-autocomplete
       .data=${[
-        { label: 'VAV', value: '100' },
-        { label: 'Standard Life', value: '101' },
-        { label: 'UNIQA', value: '102' },
+        { label: 'Apricot', value: '100' },
+        { label: 'Blood Orange', value: '101' },
+        { label: 'Cherry', value: '102' },
       ]}
     ></owc-autocomplete>
   `;
@@ -54,12 +54,12 @@ export const multiSelect = () => {
     <owc-autocomplete
       multiple
       .data=${[
-        { label: 'VAV', value: '100' },
-        { label: 'Standard Life', value: '101' },
-        { label: 'UNIQA', value: '102' },
-        { label: 'Zürich', value: '103' },
-        { label: 'Helvetia', value: '104' },
-        { label: 'Schellhammer', value: '105' },
+        { label: 'Apricot', value: '100' },
+        { label: 'Blood Orange', value: '101' },
+        { label: 'Cherry', value: '102' },
+        { label: 'Açaí', value: '103' },
+        { label: 'Elderberry', value: '104' },
+        { label: 'Fig', value: '105' },
       ]}
     ></owc-autocomplete>
   `;
@@ -70,8 +70,8 @@ export const multiSelect = () => {
 
 For Autocompletes with multiple you can enter a special "fill mode" in which you can paste space, comma, newline, tab formatted entries and those will be selected if they match the label or value of an option. (This also works copying from excel)
 
-Try clicking the "Search Icon" and write/paste "100 104 102". You will see VAV, Helvetia and UNIQA be selected.
-You can do the same by pasting for example "VAV,Helvetia,UNIQA" or "["100","104","102"]".
+Try clicking the "Search Icon" and write/paste "100 104 102". You will see Apricot, Elderberry and Cherry be selected.
+You can do the same by pasting for example "Apricot,Elderberry,Cherry" or "["100","104","102"]".
 
 ```js demo
 export const multiSelectFillMode = () => {
@@ -79,12 +79,12 @@ export const multiSelectFillMode = () => {
     <owc-autocomplete
       multiple
       .data=${[
-        { label: 'VAV', value: '100' },
-        { label: 'Standard Life', value: '101' },
-        { label: 'UNIQA', value: '102' },
-        { label: 'Zürich', value: '103' },
-        { label: 'Helvetia', value: '104' },
-        { label: 'Schellhammer', value: '105' },
+        { label: 'Apricot', value: '100' },
+        { label: 'Blood Orange', value: '101' },
+        { label: 'Cherry', value: '102' },
+        { label: 'Açaí', value: '103' },
+        { label: 'Elderberry', value: '104' },
+        { label: 'Fig', value: '105' },
       ]}
     ></owc-autocomplete>
   `;
@@ -102,12 +102,12 @@ export const selectByDefault = () => {
       value="102 103 104"
       multiple
       .data=${[
-        { label: 'VAV', value: '100' },
-        { label: 'Standard Life', value: '101' },
-        { label: 'UNIQA', value: '102' },
-        { label: 'Zürich', value: '103' },
-        { label: 'Helvetia', value: '104' },
-        { label: 'Schellhammer', value: '105' },
+        { label: 'Apricot', value: '100' },
+        { label: 'Blood Orange', value: '101' },
+        { label: 'Cherry', value: '102' },
+        { label: 'Açaí', value: '103' },
+        { label: 'Elderberry', value: '104' },
+        { label: 'Fig', value: '105' },
       ]}
     ></owc-autocomplete>
   `;
@@ -125,12 +125,12 @@ export const maxVisible = () => {
       max-options-visible="2"
       multiple
       .data=${[
-        { label: 'VAV', value: '100' },
-        { label: 'Standard Life', value: '101' },
-        { label: 'UNIQA', value: '102' },
-        { label: 'Zürich', value: '103' },
-        { label: 'Helvetia', value: '104' },
-        { label: 'Schellhammer', value: '105' },
+        { label: 'Apricot', value: '100' },
+        { label: 'Blood Orange', value: '101' },
+        { label: 'Cherry', value: '102' },
+        { label: 'Açaí', value: '103' },
+        { label: 'Elderberry', value: '104' },
+        { label: 'Fig', value: '105' },
       ]}
     ></owc-autocomplete>
   `;
@@ -148,12 +148,12 @@ export const hideSelect = () => {
       hide-select-all
       multiple
       .data=${[
-        { label: 'VAV', value: '100' },
-        { label: 'Standard Life', value: '101' },
-        { label: 'UNIQA', value: '102' },
-        { label: 'Zürich', value: '103' },
-        { label: 'Helvetia', value: '104' },
-        { label: 'Schellhammer', value: '105' },
+        { label: 'Apricot', value: '100' },
+        { label: 'Blood Orange', value: '101' },
+        { label: 'Cherry', value: '102' },
+        { label: 'Açaí', value: '103' },
+        { label: 'Elderberry', value: '104' },
+        { label: 'Fig', value: '105' },
       ]}
     ></owc-autocomplete>
   `;
@@ -170,9 +170,9 @@ export const placeholder = () => {
     <owc-autocomplete
       placeholder="Choose one..."
       .data=${[
-        { label: 'VAV', value: '100' },
-        { label: 'Standard Life', value: '101' },
-        { label: 'UNIQA', value: '102' },
+        { label: 'Apricot', value: '100' },
+        { label: 'Blood Orange', value: '101' },
+        { label: 'Cherry', value: '102' },
       ]}
     ></owc-autocomplete>
   `;
@@ -192,9 +192,9 @@ export const accentBar = () => {
       accent-bar
       .getAccentBarColor=${row => row.accentBarColor}
       .data=${[
-        { label: 'VAV', value: '100', accentBarColor: '#8247f5' },
-        { label: 'Standard Life', value: '101', accentBarColor: '#00acc1' },
-        { label: 'UNIQA', value: '102', accentBarColor: '#f97316' },
+        { label: 'Apricot', value: '100', accentBarColor: '#8247f5' },
+        { label: 'Blood Orange', value: '101', accentBarColor: '#00acc1' },
+        { label: 'Cherry', value: '102', accentBarColor: '#f97316' },
       ]}
     ></owc-autocomplete>
   `;
@@ -210,9 +210,9 @@ export const openExternally = () => {
   return html`
     <owc-autocomplete
       .data=${[
-        { label: 'VAV', value: '100' },
-        { label: 'Standard Life', value: '101' },
-        { label: 'UNIQA', value: '102' },
+        { label: 'Apricot', value: '100' },
+        { label: 'Blood Orange', value: '101' },
+        { label: 'Cherry', value: '102' },
       ]}
     ></owc-autocomplete>
     <wa-button
@@ -241,9 +241,9 @@ export const disabled = () => {
     <owc-autocomplete
       disabled
       .data=${[
-        { label: 'VAV', value: '100' },
-        { label: 'Standard Life', value: '101' },
-        { label: 'UNIQA', value: '102' },
+        { label: 'Apricot', value: '100' },
+        { label: 'Blood Orange', value: '101' },
+        { label: 'Cherry', value: '102' },
       ]}
     ></owc-autocomplete>
   `;
@@ -262,9 +262,9 @@ export const withClear = () => {
       with-clear
       value="101"
       .data=${[
-        { label: 'VAV', value: '100' },
-        { label: 'Standard Life', value: '101' },
-        { label: 'UNIQA', value: '102' },
+        { label: 'Apricot', value: '100' },
+        { label: 'Blood Orange', value: '101' },
+        { label: 'Cherry', value: '102' },
       ]}
     ></owc-autocomplete>
   `;
@@ -281,9 +281,9 @@ export const label = () => {
     <owc-autocomplete
       label="Options"
       .data=${[
-        { label: 'VAV', value: '100' },
-        { label: 'Standard Life', value: '101' },
-        { label: 'UNIQA', value: '102' },
+        { label: 'Apricot', value: '100' },
+        { label: 'Blood Orange', value: '101' },
+        { label: 'Cherry', value: '102' },
       ]}
     ></owc-autocomplete>
   `;
@@ -300,9 +300,9 @@ export const helpText = () => {
     <owc-autocomplete
       hint="Choose an option to continue..."
       .data=${[
-        { label: 'VAV', value: '100' },
-        { label: 'Standard Life', value: '101' },
-        { label: 'UNIQA', value: '102' },
+        { label: 'Apricot', value: '100' },
+        { label: 'Blood Orange', value: '101' },
+        { label: 'Cherry', value: '102' },
       ]}
     ></owc-autocomplete>
   `;
@@ -320,9 +320,9 @@ export const fixedTrigger = () => {
       fixed-trigger
       multiple
       .data=${[
-        { label: 'VAV', value: '100' },
-        { label: 'Standard Life', value: '101' },
-        { label: 'UNIQA', value: '102' },
+        { label: 'Apricot', value: '100' },
+        { label: 'Blood Orange', value: '101' },
+        { label: 'Cherry', value: '102' },
       ]}
     >
       <wa-icon name="gear"></wa-icon>Choices
@@ -341,27 +341,27 @@ export const size = () => {
     <owc-autocomplete
       size="s"
       .data=${[
-        { label: 'VAV', value: '100' },
-        { label: 'Standard Life', value: '101' },
-        { label: 'UNIQA', value: '102' },
+        { label: 'Apricot', value: '100' },
+        { label: 'Blood Orange', value: '101' },
+        { label: 'Cherry', value: '102' },
       ]}
     ></owc-autocomplete>
     <br />
     <owc-autocomplete
       size="m"
       .data=${[
-        { label: 'VAV', value: '100' },
-        { label: 'Standard Life', value: '101' },
-        { label: 'UNIQA', value: '102' },
+        { label: 'Apricot', value: '100' },
+        { label: 'Blood Orange', value: '101' },
+        { label: 'Cherry', value: '102' },
       ]}
     ></owc-autocomplete>
     <br />
     <owc-autocomplete
       size="l"
       .data=${[
-        { label: 'VAV', value: '100' },
-        { label: 'Standard Life', value: '101' },
-        { label: 'UNIQA', value: '102' },
+        { label: 'Apricot', value: '100' },
+        { label: 'Blood Orange', value: '101' },
+        { label: 'Cherry', value: '102' },
       ]}
     ></owc-autocomplete>
   `;
@@ -377,9 +377,9 @@ export const number = () => {
   return html`
     <owc-autocomplete
       .data=${[
-        { label: 'VAV', value: 100 },
-        { label: 'Standard Life', value: 101 },
-        { label: 'UNIQA', value: 102 },
+        { label: 'Apricot', value: 100 },
+        { label: 'Blood Orange', value: 101 },
+        { label: 'Cherry', value: 102 },
       ]}
       .value=${100}
     ></owc-autocomplete>
@@ -402,9 +402,9 @@ export const changeEvent = () => {
         out.textContent = `value: ${JSON.stringify(ev.currentTarget.value)}`;
       }}
       .data=${[
-        { label: 'VAV', value: '100' },
-        { label: 'Standard Life', value: '101' },
-        { label: 'UNIQA', value: '102' },
+        { label: 'Apricot', value: '100' },
+        { label: 'Blood Orange', value: '101' },
+        { label: 'Cherry', value: '102' },
       ]}
     ></owc-autocomplete>
     <pre id="change-event-out">value: []</pre>
