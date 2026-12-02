@@ -3,11 +3,11 @@ import { strict as assert } from 'node:assert';
 import { parseFillInput, matchFillInput } from './fillInput.js';
 
 const data = [
-  { label: 'VAV', value: '100' },
-  { label: 'Standard Life', value: '101' },
-  { label: 'UNIQA', value: '102' },
-  { label: 'Zürich', value: '103' },
-  { label: 'Helvetia', value: '104' },
+  { label: 'Apricot', value: '100' },
+  { label: 'Blood Orange', value: '101' },
+  { label: 'Cherry', value: '102' },
+  { label: 'Açaí', value: '103' },
+  { label: 'Elderberry', value: '104' },
 ];
 
 describe('parseFillInput', () => {
@@ -23,7 +23,7 @@ describe('parseFillInput', () => {
 
   it('03: does not treat other JSON values as a token list', () => {
     // a quoted JSON string is a single token, not a list of characters
-    assert.deepEqual(parseFillInput('"VAV"'), ['"VAV"']);
+    assert.deepEqual(parseFillInput('"Apricot"'), ['"Apricot"']);
   });
 
   it('04: splits by spaces', () => {
@@ -31,7 +31,11 @@ describe('parseFillInput', () => {
   });
 
   it('05: splits by commas', () => {
-    assert.deepEqual(parseFillInput('VAV,Helvetia,UNIQA'), ['VAV', 'Helvetia', 'UNIQA']);
+    assert.deepEqual(parseFillInput('Apricot,Elderberry,Cherry'), [
+      'Apricot',
+      'Elderberry',
+      'Cherry',
+    ]);
   });
 
   it('06: splits by semicolons, tabs and newlines', () => {
@@ -41,8 +45,12 @@ describe('parseFillInput', () => {
   });
 
   it('07: picks the separator that produces the most tokens', () => {
-    // commas win over the single space inside "Standard Life"
-    assert.deepEqual(parseFillInput('Standard Life,VAV,UNIQA'), ['Standard Life', 'VAV', 'UNIQA']);
+    // commas win over the single space inside "Blood Orange"
+    assert.deepEqual(parseFillInput('Blood Orange,Apricot,Cherry'), [
+      'Blood Orange',
+      'Apricot',
+      'Cherry',
+    ]);
   });
 
   it('08: trims tokens and drops empty ones', () => {
@@ -56,7 +64,7 @@ describe('matchFillInput', () => {
   });
 
   it('02: matches by option label', () => {
-    assert.deepEqual(matchFillInput('VAV,Helvetia,UNIQA', data), ['100', '104', '102']);
+    assert.deepEqual(matchFillInput('Apricot,Elderberry,Cherry', data), ['100', '104', '102']);
   });
 
   it('03: matches a JSON array input', () => {
@@ -68,13 +76,13 @@ describe('matchFillInput', () => {
   });
 
   it('05: deduplicates repeated matches', () => {
-    assert.deepEqual(matchFillInput('100 100 VAV', data), ['100']);
+    assert.deepEqual(matchFillInput('100 100 Apricot', data), ['100']);
   });
 
   it('06: matches numeric option values from pasted text', () => {
     const numericData = [
-      { label: 'VAV', value: 100 },
-      { label: 'UNIQA', value: 102 },
+      { label: 'Apricot', value: 100 },
+      { label: 'Cherry', value: 102 },
     ];
     assert.deepEqual(matchFillInput('100 102', numericData), [100, 102]);
     assert.deepEqual(matchFillInput('[100]', numericData), [100]);
@@ -82,11 +90,11 @@ describe('matchFillInput', () => {
 
   it('07: uses a custom getOptionValue', () => {
     const custom = [
-      { label: 'VAV', id: 'a' },
-      { label: 'UNIQA', id: 'b' },
+      { label: 'Apricot', id: 'a' },
+      { label: 'Cherry', id: 'b' },
     ];
     assert.deepEqual(
-      matchFillInput('VAV b', custom, row => row.id),
+      matchFillInput('Apricot b', custom, row => row.id),
       ['a', 'b'],
     );
   });

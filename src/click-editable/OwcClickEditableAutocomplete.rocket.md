@@ -267,9 +267,9 @@ export const number = () => {
   return html`
     <owc-click-editable-autocomplete
       .data=${[
-        { label: 'VAV', value: 100 },
-        { label: 'Standard Life', value: 101 },
-        { label: 'UNIQA', value: 102 },
+        { label: 'Apricot', value: 100 },
+        { label: 'Blood Orange', value: 101 },
+        { label: 'Cherry', value: 102 },
       ]}
       .value=${100}
     ></owc-click-editable-autocomplete>

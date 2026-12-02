@@ -4,8 +4,8 @@ import { OwcInputAutofill } from './OwcInputAutofill.js';
 customElements.define('owc-input-autofill', OwcInputAutofill);
 
 const data = [
-  { label: 'VAV', value: '100' },
-  { label: 'Standard Life', value: '101' },
+  { label: 'Apricot', value: '100' },
+  { label: 'Blood Orange', value: '101' },
   { label: '', value: '102' },
 ];
 
@@ -139,7 +139,7 @@ describe('owc-input-autofill', () => {
     await el.updateComplete;
     expect(autocomplete(el).value).to.equal('101');
 
-    el.value = 'Standard';
+    el.value = 'Blood';
     await el.updateComplete;
     expect(autocomplete(el).value).to.equal('');
 

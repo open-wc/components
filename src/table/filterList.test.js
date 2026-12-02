@@ -16,16 +16,16 @@ export const testRows = [
         paymentAmount: 10,
         paymentInterval: 'monthly',
         jbp: 120,
-        product: { name: 'VAV Haushalt', category: 'Haushalt', provider: { name: 'VAV' } },
+        product: { name: 'Apricot Tart', category: 'Bakery', provider: { name: 'Apricot' } },
       },
       {
         paymentAmount: 100,
         paymentInterval: 'yearly',
         jbp: 100,
         product: {
-          name: 'Standard Life Airbag',
-          category: 'Lebensversicherung',
-          provider: { name: 'Standard Life' },
+          name: 'Blood Orange Marmalade',
+          category: 'Preserves',
+          provider: { name: 'Blood Orange' },
         },
       },
     ],
@@ -42,16 +42,16 @@ export const testRows = [
         paymentAmount: 150,
         paymentInterval: 'yearly',
         jbp: 150,
-        product: { name: 'VAV Haushalt', category: 'Haushalt', provider: { name: 'VAV' } },
+        product: { name: 'Apricot Tart', category: 'Bakery', provider: { name: 'Apricot' } },
       },
       {
         paymentAmount: 100,
         paymentInterval: 'yearly',
         jbp: 100,
         product: {
-          name: 'UNIQA Unfall',
-          category: 'Unfallversicherung',
-          provider: { name: 'UNIQA' },
+          name: 'Cherry Yogurt',
+          category: 'Dairy',
+          provider: { name: 'Cherry' },
         },
       },
     ],
@@ -74,9 +74,9 @@ export const testRows = [
         paymentInterval: 'oneTime',
         jbp: 0,
         product: {
-          name: 'Standard Life Park Allee',
-          category: 'Lebensversicherung',
-          provider: { name: 'Standard Life' },
+          name: 'Blood Orange Jam',
+          category: 'Preserves',
+          provider: { name: 'Blood Orange' },
         },
       },
     ],
@@ -169,18 +169,17 @@ describe('resolveNestedFilters ', () => {
     assert.equal(result2.length, 1); // Max
   });
 
-  it('07b: can filter an array property sub property to Haushalt', async () => {
+  it('07b: can filter an array property sub property to Bakery', async () => {
     /** @type {TestNestedFilters} */
     const filter = row =>
-      row.contractList.some(contract => contract.product?.category === 'Haushalt');
+      row.contractList.some(contract => contract.product?.category === 'Bakery');
     const result = testRows.filter(filter);
     assert.equal(result.length, 2); // Peter and Max
   });
 
-  it('07c: can filter an array property sub property to Unfallversicherung', async () => {
+  it('07c: can filter an array property sub property to Dairy', async () => {
     /** @type {TestNestedFilters} */
-    const filter = row =>
-      row.contractList.some(contract => contract.product?.category === 'Unfallversicherung');
+    const filter = row => row.contractList.some(contract => contract.product?.category === 'Dairy');
     const result = testRows.filter(filter);
     assert.equal(result.length, 1); // Max
   });
@@ -189,7 +188,7 @@ describe('resolveNestedFilters ', () => {
     /** @type {TestNestedFilters} */
     const filter = row =>
       row.contractList.some(
-        contract => contract.product?.category === 'Haushalt' && contract.paymentAmount > 50,
+        contract => contract.product?.category === 'Bakery' && contract.paymentAmount > 50,
       );
     const result = testRows.filter(filter);
     assert.equal(result.length, 1); // Max
@@ -200,8 +199,7 @@ describe('resolveNestedFilters ', () => {
     const filter = row =>
       row.contractList.some(
         contract =>
-          (contract.product?.category === 'Haushalt' ||
-            contract.product?.category === 'Lebensversicherung') &&
+          (contract.product?.category === 'Bakery' || contract.product?.category === 'Preserves') &&
           contract.paymentAmount > 50,
       );
     const result = testRows.filter(filter);

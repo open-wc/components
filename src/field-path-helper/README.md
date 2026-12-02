@@ -2,7 +2,7 @@
 
 Shared field-path logic used by `owc-table`, `owc-data-detail`, and the mass
 edit: resolve, render, and write values addressed by dotted paths like
-`"contract.holder.name"` (with `[]` array segments, e.g. `"items[].price"`).
+`"order.customer.name"` (with `[]` array segments, e.g. `"items[].price"`).
 
 Not a component and not its own package entry point - the `Field` types flow
 into the public table types (`@open-wc/components/OwcTable.types.js` /

@@ -36,9 +36,9 @@ export const simple = () => {
   return html`
     <owc-input-autofill
       .data=${[
-        { label: 'VAV', value: '100' },
-        { label: 'Standard Life', value: '101' },
-        { label: 'UNIQA', value: '102' },
+        { label: 'Apricot', value: '100' },
+        { label: 'Blood Orange', value: '101' },
+        { label: 'Cherry', value: '102' },
       ]}
     ></owc-input-autofill>
   `;
@@ -56,9 +56,9 @@ export const label = () => {
       label="ID of a company"
       placeholder="type an ID or pick a company"
       .data=${[
-        { label: 'VAV', value: '100' },
-        { label: 'Standard Life', value: '101' },
-        { label: 'UNIQA', value: '102' },
+        { label: 'Apricot', value: '100' },
+        { label: 'Blood Orange', value: '101' },
+        { label: 'Cherry', value: '102' },
       ]}
     ></owc-input-autofill>
   `;
@@ -76,9 +76,9 @@ export const preselected = () => {
     <owc-input-autofill
       value="101"
       .data=${[
-        { label: 'VAV', value: '100' },
-        { label: 'Standard Life', value: '101' },
-        { label: 'UNIQA', value: '102' },
+        { label: 'Apricot', value: '100' },
+        { label: 'Blood Orange', value: '101' },
+        { label: 'Cherry', value: '102' },
       ]}
     ></owc-input-autofill>
   `;
@@ -104,9 +104,9 @@ export const events = () => {
         out.textContent = `change: ${JSON.stringify(ev.target.value)}`;
       }}
       .data=${[
-        { label: 'VAV', value: '100' },
-        { label: 'Standard Life', value: '101' },
-        { label: 'UNIQA', value: '102' },
+        { label: 'Apricot', value: '100' },
+        { label: 'Blood Orange', value: '101' },
+        { label: 'Cherry', value: '102' },
       ]}
     ></owc-input-autofill>
     <pre id="input-autofill-out">value: ""</pre>
