@@ -93,14 +93,15 @@ if (liveTable) {
 </div>
 <div class="home-categories">
   <section class="home-category">
-    <h3><a href="/data">Data</a> <span>5 components</span></h3>
-    <p>Tables, record views, and card collections for displaying application data.</p>
+    <h3><a href="/data">Data</a> <span>6 components</span></h3>
+    <p>Tables, charts, record views, and card collections for displaying application data.</p>
     <ul>
       <li><a href="/data/table">Table</a></li>
       <li><a href="/data/data-detail">Data Detail</a></li>
       <li><a href="/data/detail-card">Detail Card</a></li>
       <li><a href="/data/card-list">Card List</a></li>
       <li><a href="/data/pinboard">Pinboard</a></li>
+      <li><a href="/data/doughnut-chart">Doughnut Chart</a></li>
     </ul>
   </section>
   <section class="home-category">
@@ -116,13 +117,14 @@ if (liveTable) {
     </ul>
   </section>
   <section class="home-category">
-    <h3><a href="/layout">Layout</a> <span>4 components</span></h3>
+    <h3><a href="/layout">Layout</a> <span>5 components</span></h3>
     <p>Application shell and page structure.</p>
     <ul>
       <li><a href="/layout/layout-sidebar">Layout Sidebar</a></li>
       <li><a href="/layout/tabs">Tabs</a></li>
       <li><a href="/layout/loading-screen">Loading Screen</a></li>
       <li><a href="/layout/separator">Separator</a></li>
+      <li><a href="/layout/action-card">Action Card</a></li>
     </ul>
   </section>
   <section class="home-category">
@@ -135,6 +137,7 @@ if (liveTable) {
       <li><a href="/utilities/file-upload">File Upload</a></li>
       <li><a href="/utilities/count-up">Count Up</a></li>
       <li><a href="/utilities/localization">Localization</a></li>
+      <li><a href="/utilities/wave-controller">Wave Controller</a></li>
     </ul>
   </section>
 </div>
