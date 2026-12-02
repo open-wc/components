@@ -75,7 +75,7 @@ export const heroData = {
   heroMainData: {
     eyebrow: 'Open Web Components',
     title: 'Web components for data-heavy interfaces',
-    body: 'Tables, forms, and workflow UI as framework-agnostic Lit components — with typed APIs and copy-paste demos. Shipped as unbundled ESM, so you import only what you use and need no build step.',
+    body: 'Tables, forms, and workflow UI as framework-agnostic Lit components — with typed APIs and copy-paste demos. Shipped as plain, unbundled ESM with nothing to compile: import only what you use and let your bundler, dev server or an import map resolve the bare imports.',
     setupLink: '/components',
     setupText: 'Browse components',
     documentationLink: '/data/table',
@@ -85,7 +85,7 @@ export const heroData = {
     logoNoText: '/home-hero-art.svg',
     badges: [
       { text: 'MIT licensed', icon: '' },
-      { text: '25+ components', icon: '' },
+      { text: '25 components', icon: '' },
       { text: 'Unbundled ESM', icon: '' },
       {
         text: 'GitHub',

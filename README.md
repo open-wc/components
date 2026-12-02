@@ -3,6 +3,8 @@
 Web Components for data-heavy interfaces — tables, forms and workflow UI — shipped as
 unbundled ESM so applications import only what they use.
 
+Documentation and live demos: [components.open-wc.org](https://components.open-wc.org)
+
 ## Installation
 
 ```sh
@@ -44,12 +46,12 @@ import { convertToCsv } from '@open-wc/components/table/csv.js';
 
 Components are organized by the interface problem they solve:
 
-- **Data** — `Table`, `Data Detail`, `Detail Card`, `Card List`, `Pinboard`: tables, charts, and
-  record views for displaying application data.
+- **Data** — `Table`, `Data Detail`, `Detail Card`, `Card List`, `Pinboard`, `Doughnut Chart`:
+  tables, charts, and record views for displaying application data.
 - **Forms** — `Json Form`, `Autocomplete`, `Input Autofill`, `Input Slider`, `Click Editable *`,
   `Multi Checkbox`: schema-driven forms and the input controls that compose them.
-- **Layout** — `Layout Sidebar`, `Tabs`, `Loading Screen`, `Separator`: application shell and page
-  structure.
+- **Layout** — `Layout Sidebar`, `Tabs`, `Loading Screen`, `Separator`, `Action Card`: application
+  shell and page structure.
 - **Utilities** — `Toast`, `Localization`, `Tooltip`, `Icon Button`, `File Upload`, `Count Up`,
   `Wave Controller`: small helpers, feedback elements, and controllers.
 
@@ -58,8 +60,9 @@ blocks used inside the components above rather than standalone features.
 
 ## Documentation
 
-Component reference pages with live, copyable demos are colocated with the source as `*.rocket.md`
-files. Run the documentation site locally to browse the full component index:
+Browse the published docs at [components.open-wc.org](https://components.open-wc.org). Component
+reference pages with live, copyable demos are colocated with the source as `*.rocket.md` files. Run
+the documentation site locally to browse the full component index:
 
 ```sh
 npm install

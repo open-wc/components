@@ -43,6 +43,7 @@ Tables, charts, and record views for displaying application data.
 - [Detail Card](/data/detail-card): compact record card.
 - [Card List](/data/card-list): repeated cards backed by data.
 - [Pinboard](/data/pinboard): pinboard-style collection view.
+- [Doughnut Chart](/data/doughnut-chart): interactive doughnut chart for prepared categories.
 
 ## Forms
 
