@@ -3,6 +3,7 @@ import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { ensureCanvasSupport } from './canvasSupport.js';
 import { annotationsFor, separateSlices, sliceSize } from './chartGeometry.js';
+import { OwcLocalizeController } from '../localization/localization.js';
 
 /** @typedef {import('./OwcDoughnutChart.types.js').OwcDoughnutChartCategory} Category */
 /** @typedef {CanvasRenderingContext2D & { drawElementImage(element: Element, x: number, y: number, width: number, height: number): void }} DrawableContext */
@@ -10,7 +11,7 @@ import { annotationsFor, separateSlices, sliceSize } from './chartGeometry.js';
 
 // Canvas places each drawable; CSS handles its appearance and internal text layout.
 /**
- * A doughnut chart for prepared, ordered categories. Financial preparation and navigation are
+ * A doughnut chart for prepared, ordered categories. Data preparation and navigation are
  * consumer-owned. Requires native HTML-in-Canvas or the automatically loaded runtime polyfill.
  * @slot - Selectable center content, such as a formatted total and measure.
  * @slot heading - Consumer-owned heading markup, including its semantic heading level.
@@ -18,6 +19,8 @@ import { annotationsFor, separateSlices, sliceSize } from './chartGeometry.js';
  * @fires category-activate - detail.categoryId identifies the activated category.
  */
 export class OwcDoughnutChart extends LitElement {
+  #localize = new OwcLocalizeController(this);
+
   static properties = {
     categories: { attribute: false },
     context: { type: String },
@@ -39,8 +42,10 @@ export class OwcDoughnutChart extends LitElement {
     /** @type {readonly Category[]} */
     this.categories = [];
     this.context = '';
-    this.emptyLabel = 'Keine Daten';
-    this.unavailableLabel = 'Nicht verfügbar';
+    /** Overrides the localized message shown when `categories` is empty. */
+    this.emptyLabel = '';
+    /** Overrides the localized message shown for invalid input. */
+    this.unavailableLabel = '';
     this._supported = false;
     this._rendered = false;
     this._failed = false;
@@ -514,9 +519,13 @@ export class OwcDoughnutChart extends LitElement {
     }
     const state = this._dataState;
     if (state === 'empty' || state === 'invalid') {
+      const message =
+        state === 'empty'
+          ? this.emptyLabel || this.#localize.term('doughnutChartEmpty')
+          : this.unavailableLabel || this.#localize.term('doughnutChartUnavailable');
       return html`<div class="frame">
         <div id="heading" part="heading"><slot name="heading"></slot></div>
-        <p>${state === 'empty' ? this.emptyLabel : this.unavailableLabel}</p>
+        <p>${message}</p>
       </div>`;
     }
     const slices = this._slices;

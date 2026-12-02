@@ -1,4 +1,5 @@
 import { expect, waitUntil } from '@open-wc/testing';
+import '@open-wc/components/register/de.js';
 import { sendMouse } from '@web/test-runner-commands';
 import { category, chartFixture, pixel } from './doughnut.test-browser.helpers.js';
 
@@ -7,9 +8,33 @@ describe('doughnut prepared data states', function () {
 
   it('shows an explicit empty state and hides the supplied center when no categories exist', async () => {
     const chart = await chartFixture([], 'Stale total');
-    expect(chart.shadowRoot.textContent).to.include('Keine Daten');
+    expect(chart.shadowRoot.textContent).to.include('No data');
     expect(chart.shadowRoot.querySelector('canvas, button')).to.equal(null);
     expect(chart.querySelector('strong').getBoundingClientRect().height).to.equal(0);
+  });
+
+  it('localizes the empty and unavailable messages with the element language', async () => {
+    const empty = await chartFixture([]);
+    empty.lang = 'de';
+    empty.requestUpdate();
+    await empty.updateComplete;
+    expect(empty.shadowRoot.textContent).to.include('Keine Daten');
+    const invalid = await chartFixture([category('a', -1)]);
+    invalid.lang = 'de';
+    invalid.requestUpdate();
+    await invalid.updateComplete;
+    expect(invalid.shadowRoot.textContent).to.include('Nicht verfügbar');
+  });
+
+  it('prefers explicit empty and unavailable labels over localized messages', async () => {
+    const empty = await chartFixture([]);
+    empty.emptyLabel = 'Nothing yet';
+    await empty.updateComplete;
+    expect(empty.shadowRoot.textContent).to.include('Nothing yet');
+    const invalid = await chartFixture([category('a', -1)]);
+    invalid.unavailableLabel = 'Check the input';
+    await invalid.updateComplete;
+    expect(invalid.shadowRoot.textContent).to.include('Check the input');
   });
 
   it('distinguishes genuine zero with a neutral ring, supplied zero total and no actions', async () => {
@@ -33,7 +58,7 @@ describe('doughnut prepared data states', function () {
   ]) {
     it(`makes ${name} unavailable instead of drawing a misleading breakdown`, async () => {
       const chart = await chartFixture(categories, 'Stale total');
-      expect(chart.shadowRoot.textContent).to.include('Nicht verfügbar');
+      expect(chart.shadowRoot.textContent).to.include('Not available');
       expect(chart.shadowRoot.querySelector('canvas, button')).to.equal(null);
       expect(chart.querySelector('strong').getBoundingClientRect().height).to.equal(0);
     });

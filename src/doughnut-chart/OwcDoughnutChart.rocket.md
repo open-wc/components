@@ -326,12 +326,12 @@ import type {
 
 <div tabindex="0" role="region" aria-labelledby="properties-and-attributes" style="overflow: auto; max-inline-size: 100%">
 
-| Property           | Attribute           | Default             | Description                                                    |
-| ------------------ | ------------------- | ------------------- | -------------------------------------------------------------- |
-| `categories`       | —                   | `[]`                | Ordered category array. Replace the array to update the chart. |
-| `context`          | `context`           | `''`                | Unit or period included in each slice's accessible name.       |
-| `emptyLabel`       | `empty-label`       | `'Keine Daten'`     | Message when the array is empty.                               |
-| `unavailableLabel` | `unavailable-label` | `'Nicht verfügbar'` | Message for invalid input.                                     |
+| Property           | Attribute           | Default | Description                                                             |
+| ------------------ | ------------------- | ------- | ----------------------------------------------------------------------- |
+| `categories`       | —                   | `[]`    | Ordered category array. Replace the array to update the chart.          |
+| `context`          | `context`           | `''`    | Unit or period included in each slice's accessible name.                |
+| `emptyLabel`       | `empty-label`       | `''`    | Message when the array is empty. Falls back to the localized "No data". |
+| `unavailableLabel` | `unavailable-label` | `''`    | Message for invalid input. Falls back to the localized "Not available". |
 
 </div>
 
