@@ -155,6 +155,8 @@ export const de = {
   autoCompleteUseFillMode: 'Werte einfügen, um sie auszuwählen',
   autoCompleteUseSearch: 'Stattdessen suchen',
   clickEditableHint: 'Esc zum abbrechen',
+  doughnutChartEmpty: 'Keine Daten',
+  doughnutChartUnavailable: 'Nicht verfügbar',
   fileUploadLabel: 'Dateien hierher ziehen oder klicken, um hochzuladen',
   /** @param {string} name @param {string} maxSize */
   fileUploadTooLarge: (name, maxSize) => `${name} ist zu groß. Maximal erlaubt sind ${maxSize} MB.`,
