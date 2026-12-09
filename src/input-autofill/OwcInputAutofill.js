@@ -178,8 +178,14 @@ export class OwcInputAutofill extends ScopedElementsMixin(LitElement) {
       font-size: inherit;
     }
     .hint {
-      color: var(--wa-color-neutral-60);
-      font-size: var(--wa-font-size-small);
+      color: var(--wa-form-control-hint-color);
+      font-size: var(--wa-font-size-smaller);
+      font-weight: var(--wa-form-control-hint-font-weight);
+      line-height: var(--wa-form-control-hint-line-height);
+    }
+    ::slotted([slot='hint']) {
+      display: block;
+      margin-block-start: 0.5em;
     }
     ::slotted(.error) {
       color: var(--wa-color-danger-60);
