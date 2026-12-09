@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.4
+
+### Patch Changes
+
+- 2eb1d23: Align autofill and click-editable helper text with Web Awesome form hint typography and spacing, and fix autocomplete hint line height.
+
 ## 0.4.3
 
 ### Patch Changes
