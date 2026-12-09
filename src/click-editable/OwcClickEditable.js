@@ -334,19 +334,27 @@ export class OwcClickEditable extends LitElement {
       }
 
       .hint {
-        color: var(--wa-input-help-text-color);
-        font-size: var(--wa-input-help-text-font-size-small);
-        margin-top: var(--wa-space-2xs);
+        color: var(--wa-form-control-hint-color);
+        font-size: var(--wa-font-size-smaller);
+        font-weight: var(--wa-form-control-hint-font-weight);
+        line-height: var(--wa-form-control-hint-line-height);
+        margin-block-start: 0.5em;
         text-align: center;
         width: 100%;
       }
 
       .help-text {
-        color: var(--wa-input-help-text-color);
-        font-size: var(--wa-input-help-text-font-size-small);
-        margin-top: var(--wa-space-2xs);
+        color: var(--wa-form-control-hint-color);
+        font-size: var(--wa-font-size-smaller);
+        font-weight: var(--wa-form-control-hint-font-weight);
+        line-height: var(--wa-form-control-hint-line-height);
         text-align: start;
         width: 100%;
+      }
+
+      ::slotted([slot='help-text']) {
+        display: block;
+        margin-block-start: 0.5em;
       }
 
       @media print {
