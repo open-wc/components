@@ -62,6 +62,7 @@ export interface UISchemaOptions {
   autofill?: AutofillOption[];
   danger?: boolean;
   fallbackValue?: string;
+  /** 'radio' for a single enum; 'checkbox' for an array of enum/oneOf values. */
   format?: string;
   formatter?: string;
   formatterScope?: string;

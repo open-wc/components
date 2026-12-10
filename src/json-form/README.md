@@ -78,7 +78,7 @@ rules, and custom options rather than the broader JSON Forms model.
 ## Features
 
 - Controls: `string`, `boolean`, `number`, `integer` plus the string formats `date`, `time` and `datetime`; text controls support single- and multi-field `autofill` presets
-- Single- and multi-select via `enum`/`oneOf` (autocomplete or radio group)
+- Single- and multi-select via `enum`/`oneOf` (autocomplete, radio group, or checkbox list via `options.format: 'checkbox'`)
 - Layouts: `VerticalLayout`, `HorizontalLayout`, `GroupLayout`, `TabLayout`, `DetailsLayout`, `ArrayLayout`, `CheckboxComboLayout` and caller-supplied components via `layouts`
 - `Label` and `Separator` elements
 - Rules on controls and layouts: `SHOW`, `HIDE`, `ENABLE`, `DISABLE`

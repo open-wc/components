@@ -261,6 +261,34 @@ export class JsonForm extends ScopedElementsMixin(LitElement) {
         line-height: 1;
       }
 
+      .checkbox-options {
+        display: flex;
+        flex-direction: column;
+        gap: var(--wa-space-s, 12px);
+        min-inline-size: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+
+      .checkbox-options.hidden {
+        display: none;
+      }
+
+      .checkbox-options legend {
+        margin-block-end: var(--wa-space-xs, 8px);
+      }
+
+      .checkbox-options wa-checkbox {
+        max-inline-size: 100%;
+        line-height: var(--wa-line-height-normal, 1.5);
+      }
+
+      .checkbox-options wa-checkbox::part(label) {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
       span[slot='help-text'] {
         display: block;
       }

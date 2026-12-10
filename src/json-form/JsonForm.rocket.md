@@ -430,6 +430,55 @@ export const multiselect = () =>
   ></json-form>`;
 ```
 
+### Checkbox selection
+
+Set `options.format: 'checkbox'` on an array control to show every `items.enum` or
+`items.oneOf` option as a checkbox. Without this option, multiselect uses autocomplete.
+This built-in renderer needs no custom layouts or renderer registration.
+
+```js demo
+export const checkboxSelection = () => html`
+  <json-form
+    @formDataChange=${ev => console.log(ev.target.value)}
+    .schema=${{
+      type: 'object',
+      properties: {
+        topics: {
+          type: 'array',
+          title: 'Themen',
+          description: 'Wählen Sie mindestens ein Thema aus.',
+          minItems: 1,
+          items: {
+            oneOf: [
+              { const: 'news', title: 'Neuigkeiten' },
+              { const: 'events', title: 'Veranstaltungen und persönliche Einladungen' },
+            ],
+          },
+        },
+      },
+      required: ['topics'],
+    }}
+    .uiSchema=${{
+      type: 'Control',
+      scope: '#/properties/topics',
+      options: { format: 'checkbox' },
+    }}
+  ></json-form>
+`;
+```
+
+The value remains an array of the original option constants, including numbers, booleans and
+`null`. Selection adds or removes a value through the usual `formDataChange` event and validates
+against the same data schema. `required` requires the property to exist; use `minItems: 1` when
+at least one choice must remain selected. This option applies to the default multiselect
+renderer; custom and click-editable renderers retain their own presentation.
+
+The list uses a fieldset and legend, the normal control label and required marker, and the
+schema description as its hint. Validation feedback uses the form's localized messages and
+`forceErrors` behavior. Form-level `readonly`, control-level `options.readonly` and control rules
+also apply. Each checkbox supports pointer and Space activation; long labels wrap vertically.
+No additional public properties, slots or events are introduced.
+
 ## Options
 
 ```js demo
@@ -545,7 +594,7 @@ Supported uiSchema options:
 - slider: `{true}` for numbers: renders a slider. You can set the boundaries with the `minimum` and `maximum` properties in the normal schema.
 - rating: `{true}` for numbers: renders a star-rating. You can set the boundaries with the `minimum` and `maximum` properties in the normal schema.
 - multi: `{true}` for strings: renders a textarea instead of an input
-- format: `{"radio"}` for single-select enums: renders a radio group
+- format: `'radio'` for single-select enums renders a radio group; `'checkbox'` for multiselect arrays renders a checkbox list (default: autocomplete)
 
 ## Layouts
 
