@@ -25,19 +25,22 @@ export async function chartFixture(
   categories,
   center = `${categories.reduce((sum, category) => sum + category.value, 0)} units`,
 ) {
-  const chart = await fixture(
-    html`<owc-doughnut-chart
-      style="width: 320px"
-      context="units per month"
-      .categories=${categories}
-    >
-      <h2 slot="heading">Distribution</h2>
-      <strong>${center}</strong>
-    </owc-doughnut-chart>`,
+  const chart = /** @type {import('./OwcDoughnutChart.js').OwcDoughnutChart} */ (
+    await fixture(
+      html`<owc-doughnut-chart
+        style="width: 320px"
+        context="units per month"
+        .categories=${categories}
+      >
+        <h2 slot="heading">Distribution</h2>
+        <strong>${center}</strong>
+      </owc-doughnut-chart>`,
+    )
   );
   await waitUntil(() => chart.getBoundingClientRect().height > 50, 'Chart did not render', {
     timeout: 5000,
   });
+  await waitUntil(() => chart._fractions === undefined);
   return chart;
 }
 

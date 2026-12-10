@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing, svg } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { ensureCanvasSupport } from './canvasSupport.js';
-import { annotationsFor, separateSlices, sliceSize } from './chartGeometry.js';
+import { annotationsFor, separateSlices, sliceSize, sliceTransform } from './chartGeometry.js';
 import { OwcLocalizeController } from '../localization/localization.js';
 
 /** @typedef {import('./OwcDoughnutChart.types.js').OwcDoughnutChartCategory} Category */
@@ -74,6 +74,10 @@ export class OwcDoughnutChart extends LitElement {
     this._fractions = undefined;
     /** @type {number | undefined} */
     this._motionFrame = undefined;
+    /** @type {Map<string, {value: number, from: number, target: number, started: number}>} */
+    this._emphasis = new Map();
+    /** @type {number | undefined} */
+    this._emphasisFrame = undefined;
     /** @type {MediaQueryList | undefined} */
     this._motionQuery = undefined;
     this._finishMotion = this._finishMotion.bind(this);
@@ -103,6 +107,15 @@ export class OwcDoughnutChart extends LitElement {
     if (changed.has('categories')) {
       this._transitionCategories(changed.get('categories'));
     }
+    if (
+      changed.has('_supported') &&
+      this._supported &&
+      !this._rendered &&
+      this._dataState === 'ready' &&
+      this._motionQuery?.matches
+    ) {
+      this._fractions = this.categories.map(() => 0);
+    }
   }
 
   _finishMotion() {
@@ -111,10 +124,19 @@ export class OwcDoughnutChart extends LitElement {
       this._motionFrame = undefined;
     }
     this._fractions = undefined;
+    this._requestPaint();
   }
 
   /** @param {readonly Category[] | undefined} previous */
   _transitionCategories(previous) {
+    for (const id of this._emphasis.keys()) {
+      if (
+        !Array.isArray(this.categories) ||
+        !this.categories.some(category => category?.id === id)
+      ) {
+        this._emphasis.delete(id);
+      }
+    }
     const compatible =
       this._dataState === 'ready' &&
       Array.isArray(previous) &&
@@ -132,6 +154,11 @@ export class OwcDoughnutChart extends LitElement {
     }
     const from = this._fractions ?? previous.map(category => category.value / previousTotal);
     this._finishMotion();
+    this._animateFractions(from);
+  }
+
+  /** @param {number[]} from */
+  _animateFractions(from) {
     if (
       !this.isConnected ||
       !this._rendered ||
@@ -142,6 +169,8 @@ export class OwcDoughnutChart extends LitElement {
     ) {
       return;
     }
+    const total = this.categories.reduce((sum, category) => sum + category.value, 0);
+    const target = this.categories.map(category => category.value / total);
     this._fractions = from;
     const started = performance.now();
     /** @param {number} timestamp */
@@ -266,6 +295,11 @@ export class OwcDoughnutChart extends LitElement {
   }
 
   _unwire() {
+    if (this._emphasisFrame !== undefined) {
+      cancelAnimationFrame(this._emphasisFrame);
+      this._emphasisFrame = undefined;
+    }
+    this._emphasis.clear();
     this._resizeObserver?.disconnect();
     this._resizeObserver = undefined;
     this._observedLabels.clear();
@@ -310,21 +344,37 @@ export class OwcDoughnutChart extends LitElement {
       ctx.save();
       ctx.translate((this._width - diameter) / 2, (this._ringHeight - diameter) / 2);
       ctx.scale(diameter / sliceSize, diameter / sliceSize);
-      slices.forEach(({ path }, index) => {
-        const control = controls[index];
+      const emphasized = slices.map((slice, index) => ({
+        ...slice,
+        control: controls[index],
+        emphasis: this._sliceEmphasis(controls[index], slice.category.id),
+      }));
+      // Paint lifted slices last so neighboring arcs cannot cover their enlarged edges.
+      emphasized.sort((a, b) => a.emphasis - b.emphasis);
+      emphasized.forEach(({ path, start, end, control, emphasis }) => {
         const style = getComputedStyle(control);
+        const { scale, x, y } = sliceTransform({ start, end, emphasis });
+        ctx.save();
+        ctx.translate(sliceSize / 2 + x, sliceSize / 2 + y);
+        ctx.scale(scale, scale);
+        ctx.translate(-sliceSize / 2, -sliceSize / 2);
         ctx.fillStyle = style.color;
         ctx.filter = style.filter;
         ctx.fill(new Path2D(path));
         // Drawing the real control registers its clipped hit area and native focus semantics.
         ctx.drawElementImage(control, 0, 0, sliceSize, sliceSize);
+        ctx.restore();
       });
       ctx.restore();
       ctx.filter = 'none';
       this._paintAnnotations(ctx, drawing);
       clearTimeout(this._paintTimeout);
       this._paintTimeout = undefined;
+      const firstPaint = !this._rendered;
       this._rendered = true;
+      if (firstPaint && this._fractions) {
+        this._animateFractions(this._fractions);
+      }
     } catch (error) {
       // Newly visible drawables can need another paint before their first snapshot is ready.
       if (error instanceof DOMException && error.name === 'InvalidStateError') {
@@ -334,6 +384,31 @@ export class OwcDoughnutChart extends LitElement {
       }
       this._fail();
     }
+  }
+
+  /** @param {Element} control @param {string} id */
+  _sliceEmphasis(control, id) {
+    if (!this._motionQuery?.matches) {
+      this._emphasis.delete(id);
+      return 0;
+    }
+    const target = control.matches(':hover, :focus-visible') ? 1 : 0;
+    const now = performance.now();
+    let state = this._emphasis.get(id);
+    if (!state || state.target !== target) {
+      const from = state?.value ?? 0;
+      state = { value: from, from, target, started: now };
+      this._emphasis.set(id, state);
+    }
+    const progress = Math.min(1, (now - state.started) / 180);
+    state.value = state.from + (target - state.from) * (1 - (1 - progress) ** 3);
+    if (state.value !== target && this._emphasisFrame === undefined) {
+      this._emphasisFrame = requestAnimationFrame(() => {
+        this._emphasisFrame = undefined;
+        this._requestPaint();
+      });
+    }
+    return state.value;
   }
 
   /** @param {DrawableContext} ctx @param {Element} drawing */
@@ -349,26 +424,29 @@ export class OwcDoughnutChart extends LitElement {
         radius * 2,
       );
     }
-    const { annotations } = annotationsFor(
-      this._slices,
-      this._width,
-      this._ringHeight,
-      this._labelSizes,
-    );
+    const slices = this._slices;
+    const { annotations } = annotationsFor(slices, this._width, this._ringHeight, this._labelSizes);
     const controls = drawing.querySelectorAll('.slice');
     const labels = drawing.querySelectorAll('.amount-label');
+    const leaders = drawing.querySelectorAll('.leader');
     annotations.forEach((annotation, index) => {
+      const { scale, x, y, labelX, labelY } = sliceTransform({
+        ...slices[index],
+        emphasis: this._emphasis.get(annotation.id)?.value ?? 0,
+        diameter: radius * 2,
+      });
       const icon = controls[index].querySelector('img');
       if (icon) {
+        const iconX = this._width / 2 + (annotation.iconX - this._width / 2) * scale + x;
+        const iconY = this._ringHeight / 2 + (annotation.iconY - this._ringHeight / 2) * scale + y;
         ctx.filter = getComputedStyle(controls[index]).filter;
-        ctx.drawElementImage(icon, annotation.iconX - 8, annotation.iconY - 8, 16, 16);
+        ctx.drawElementImage(icon, iconX - 8 * scale, iconY - 8 * scale, 16 * scale, 16 * scale);
         ctx.filter = 'none';
       }
-    });
-    const leaders = drawing.querySelector('.leaders');
-    if (this._showLabels && leaders) {
-      ctx.drawElementImage(leaders, 0, 0, this._width, this._height);
-      annotations.forEach((annotation, index) => {
+      if (this._showLabels) {
+        ctx.save();
+        ctx.translate(labelX, labelY);
+        ctx.drawElementImage(leaders[index], 0, 0, this._width, this._height);
         ctx.drawElementImage(
           labels[index],
           annotation.left,
@@ -376,8 +454,9 @@ export class OwcDoughnutChart extends LitElement {
           annotation.width,
           annotation.height,
         );
-      });
-    }
+        ctx.restore();
+      }
+    });
     const summary = /** @type {HTMLElement} */ (drawing.querySelector('.summary'));
     if (summary.offsetWidth > 0 && summary.offsetHeight > 0) {
       ctx.drawElementImage(
@@ -602,15 +681,18 @@ export class OwcDoughnutChart extends LitElement {
                       </div>`;
                 },
               )}
-              <svg
+              <div
                 class="leaders"
-                drawable=""
                 part="leader-lines"
                 aria-hidden="true"
                 style=${styleMap({ visibility: this._showLabels ? 'visible' : 'hidden' })}
               >
-                ${annotations.map(item => svg`<polyline points=${item.points}></polyline>`)}
-              </svg>
+                ${annotations.map(
+                  item => svg`<svg class="leader" drawable="">
+                  <polyline points=${item.points}></polyline>
+                </svg>`,
+                )}
+              </div>
               ${slices.map(({ category }) => {
                 return html`<span
                   class="amount-label"
@@ -709,7 +791,8 @@ export class OwcDoughnutChart extends LitElement {
       border-radius: 50%;
       box-sizing: border-box;
     }
-    .leaders {
+    .leaders,
+    .leader {
       position: absolute;
       inset: 0;
       width: 100%;

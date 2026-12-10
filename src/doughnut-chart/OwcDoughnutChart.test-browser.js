@@ -28,6 +28,7 @@ async function chartFixture() {
   await waitUntil(() => chart.getBoundingClientRect().height > 100, 'Chart did not render', {
     timeout: 5000,
   });
+  await waitUntil(() => chart._fractions === undefined);
   return chart;
 }
 
@@ -61,6 +62,7 @@ describe('public doughnut chart', () => {
     );
     chart.style.width = '320px';
     await waitUntil(() => chart.getBoundingClientRect().height > 100);
+    await waitUntil(() => chart._fractions === undefined);
     const canvas = chart.shadowRoot.querySelector('canvas');
     const ctx = canvas.getContext('2d');
     expect([
