@@ -3,6 +3,24 @@
 // A fixed local box keeps button clips independent of the chart's size and position.
 export const sliceSize = 100;
 
+/**
+ * Share a slice's lift between its arc, icon, leader and amount without scaling the amount text.
+ * @param {{start: number, end: number, emphasis: number, diameter?: number}} options
+ */
+export function sliceTransform({ start, end, emphasis, diameter = sliceSize }) {
+  const mid = (start + end) / 2;
+  const scale = 1 + emphasis * 0.04;
+  const offset = (diameter / sliceSize) * emphasis * 2;
+  const anchorOffset = (diameter / 2) * (scale - 1) + offset;
+  return {
+    scale,
+    x: Math.sin(mid) * offset,
+    y: -Math.cos(mid) * offset,
+    labelX: Math.sin(mid) * anchorOffset,
+    labelY: -Math.cos(mid) * anchorOffset,
+  };
+}
+
 /** @param {number} angle @param {number} radius @param {number} width @param {number} height */
 function point(angle, radius, width, height) {
   return [width / 2 + radius * Math.sin(angle), height / 2 - radius * Math.cos(angle)];

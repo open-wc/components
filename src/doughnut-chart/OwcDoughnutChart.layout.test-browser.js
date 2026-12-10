@@ -21,6 +21,7 @@ describe('doughnut annotations and available space', () => {
       </owc-doughnut-chart>`,
     );
     await waitUntil(() => chart.getBoundingClientRect().height > 100);
+    await waitUntil(() => chart._fractions === undefined);
     await waitUntil(() =>
       [...chart.shadowRoot.querySelectorAll('[part="amount"]')].every(
         label => getComputedStyle(label).visibility === 'visible',

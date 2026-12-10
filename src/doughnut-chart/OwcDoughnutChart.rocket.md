@@ -220,13 +220,17 @@ export const sliceIcons = () => {
 
 ## Animation
 
-Replace `categories` with updated values to ease automatically to the new proportions over 400 ms.
+The ring grows into view on its first render over 400 ms. Replace `categories` with updated values
+to ease automatically to the new proportions over 400 ms.
 Icons, amount positions, leader lines and hit areas follow the slices. Press the button again during
 the transition to reverse from the current position. Supplied amount text updates immediately;
 formatting and center content remain consumer-owned.
 
-Initial rendering, category additions, removals, reordering and empty or all-zero states apply
-immediately. Reduced motion also applies the destination immediately.
+Hover a slice or focus its action with the keyboard to gently enlarge it and lift it outward.
+The icon, outer amount, leader line and clickable area follow the lifted slice. With reduced motion,
+the chart renders immediately and keeps the brightness highlight without moving slices.
+
+Category additions, removals, reordering and empty or all-zero states apply immediately.
 
 ```js demo
 export const animatedAngles = () => {
