@@ -115,7 +115,7 @@
     "@cfworker/json-schema": "^4.1.6",
     "@giuseppe-scotto-lavina/html-in-canvas-polyfill": "^1.0.4",
     "@open-wc/lit-helpers": "^0.7.0",
-    "@open-wc/scoped-elements": "2.1.5",
+    "@open-wc/scoped-elements": "3.0.10",
     "countup.js": "^2.9.0",
     "lit": "^3.3.1"
   },
@@ -123,19 +123,19 @@
     "@changesets/cli": "^3.0.3",
     "@open-wc/testing": "^5.0.0",
     "@rocket/js": "^0.3.1",
-    "@types/node": "^24.19.2",
+    "@types/node": "^26.6.11",
     "@web/dev-server": "^1.0.1",
     "@web/mocks": "^3.0.1",
     "@web/test-runner": "^1.0.1",
     "@web/test-runner-commands": "^1.0.3",
     "@web/test-runner-playwright": "^1.0.2",
-    "@webcomponents/scoped-custom-element-registry": "^0.0.10",
+    "@webcomponents/scoped-custom-element-registry": "^0.0.11",
     "esbuild": "^0.28.2",
     "eslint-plugin-no-only-tests": "^3.4.0",
     "netlify-cli": "^27.19.0",
-    "oxfmt": "^0.81.0",
+    "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
-    "typescript": "6.0.3",
+    "typescript": "7.0.2",
     "wireit": "^0.15.0"
   }
 }
