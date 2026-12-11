@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.5
+
+### Patch Changes
+
+- 9014395: Animate the doughnut chart's first render and gently enlarge and offset slices on hover or keyboard focus, keeping icons, amount labels, leader lines and clickable areas attached. Keep rendering immediate and preserve the brightness-only highlight when reduced motion is preferred.
+
 ## 0.4.4
 
 ### Patch Changes
