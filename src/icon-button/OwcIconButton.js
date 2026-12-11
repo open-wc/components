@@ -102,12 +102,12 @@ export class OwcIconButton extends LitElement {
         tabindex=${this.disabled ? '-1' : '0'}
         @click=${this.#handleClick}
       >
-      <wa-icon
-        class="icon-button__icon"
-        name=${this.name}
-        aria-hidden="true"
-        variant=${ifDefined(this.variant || undefined)}
-      ></wa-icon>
+        <wa-icon
+          class="icon-button__icon"
+          name=${this.name}
+          aria-hidden="true"
+          variant=${ifDefined(this.variant || undefined)}
+        ></wa-icon>
       </${tag}>
     `;
   }

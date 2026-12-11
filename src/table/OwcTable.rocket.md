@@ -647,14 +647,16 @@ Columns can be shown, hidden, or displayed only when they are part of the active
 
 To allow users to configure column visibility interactively, enable the built-in **Settings** action tab.
 
-```html
-<owc-table
-  .actionTabs=${{
-    settings: {
-      visible: true,
-    },
-  }}
-></owc-table>
+```js
+html`
+  <owc-table
+    .actionTabs=${{
+      settings: {
+        visible: true,
+      },
+    }}
+  ></owc-table>
+`;
 ```
 
 Each column controls its visibility using the `visible` property.

@@ -32,27 +32,26 @@ export const enumRenderer = (state, ruleOptions, value) => {
   const error = getError(state.uiSchema, state.validatorState);
   const invalid = Boolean(error);
   return html`<${staticOuter}
-  ?disabled=${ruleOptions.disabled || state.uiSchema.options?.readonly || false}
-    @change=${inputListener(state.uiSchema, 'value', value => (state.schema.type === 'number' ? Number.parseFloat(value) : value))}
-    class=${classMap({
-      hidden: ruleOptions.hidden,
-      invalid: (userInteracted || state.forceErrors) && invalid,
-    })}
-    .label=${`${processLabel(state)}${state.required ? '*' : ''}`}
-    .value=${resolveDataSchema(value, state.uiSchema.scope)?.toString() ?? ''}
-  >
-    ${map(
-      // @ts-ignore
-      _enum,
-      option =>
-        html`<${staticInner} .value=${String(option.const)}>${option.title}</${staticInner}>`,
-    )}
-  </${staticOuter}>
-  ${when(
-    (userInteracted || state.forceErrors) && invalid,
-    () => html`<span class="error" slot="hint">${state.validationMessage ?? error?.error}</span>`,
-  )}
-  `;
+      ?disabled=${ruleOptions.disabled || state.uiSchema.options?.readonly || false}
+      @change=${inputListener(state.uiSchema, 'value', value => (state.schema.type === 'number' ? Number.parseFloat(value) : value))}
+      class=${classMap({
+        hidden: ruleOptions.hidden,
+        invalid: (userInteracted || state.forceErrors) && invalid,
+      })}
+      .label=${`${processLabel(state)}${state.required ? '*' : ''}`}
+      .value=${resolveDataSchema(value, state.uiSchema.scope)?.toString() ?? ''}
+    >
+      ${map(
+        // @ts-ignore
+        _enum,
+        option =>
+          html`<${staticInner} .value=${String(option.const)}>${option.title}</${staticInner}>`,
+      )}
+    </${staticOuter}>
+    ${when(
+      (userInteracted || state.forceErrors) && invalid,
+      () => html`<span class="error" slot="hint">${state.validationMessage ?? error?.error}</span>`,
+    )} `;
 };
 
 /**
