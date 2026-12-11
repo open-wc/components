@@ -6,6 +6,7 @@ import '@awesome.me/webawesome/dist/components/option/option.js';
 import '@awesome.me/webawesome/dist/components/radio-group/radio-group.js';
 import '@awesome.me/webawesome/dist/components/radio/radio.js';
 import '@awesome.me/webawesome/dist/components/select/select.js';
+import '@awesome.me/webawesome/dist/components/checkbox/checkbox.js';
 
 import { processLabel } from '../label/label.js';
 import { inputListener } from './inputListener.js';
@@ -112,6 +113,10 @@ function renderAutocomplete(state, ruleOptions, value, options = {}) {
 
 /**@type {import("../types/renderer.js").ControlRenderer} */
 export const multiEnumRenderer = (state, ruleOptions, value) => {
+  if (state.uiSchema.options?.format === 'checkbox') {
+    return renderCheckboxes(state, ruleOptions, value);
+  }
+
   const items = /**@type {import("../types/schema.js").JsonSchema7} */ (state.schema.items);
   const _enum = items?.oneOf ? items.oneOf : enumToOneOf(items?.enum);
   const userInteracted = Boolean(resolveDataSchema(value, state.uiSchema.scope) !== null);
@@ -135,6 +140,68 @@ export const multiEnumRenderer = (state, ruleOptions, value) => {
       () => html`<span class="error" slot="hint">${state.validationMessage ?? error?.error}</span>`,
     )}</owc-autocomplete
   >`;
+};
+
+/**@type {import("../types/renderer.js").ControlRenderer} */
+const renderCheckboxes = (state, ruleOptions, value) => {
+  const items = /**@type {import("../types/schema.js").JsonSchema7} */ (state.schema.items);
+  const choices = items.oneOf ?? enumToOneOf(items.enum);
+  const currentValue = resolveDataSchema(value, state.uiSchema.scope);
+  const selected = Array.isArray(currentValue) ? currentValue : [];
+  const error = getError(state.uiSchema, state.validatorState);
+  const showError = (currentValue !== null || state.forceErrors) && Boolean(error);
+  const disabled = ruleOptions.disabled || state.uiSchema.options?.readonly || false;
+  const describedBy = [
+    state.schema.description ? 'checkbox-hint' : '',
+    showError ? 'checkbox-error' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return html`
+    <fieldset
+      class=${classMap({
+        'enum-checkboxes': true,
+        hidden: ruleOptions.hidden,
+        invalid: showError,
+      })}
+      ?disabled=${disabled}
+      aria-invalid=${ifDefined(showError ? 'true' : undefined)}
+      aria-describedby=${ifDefined(describedBy || undefined)}
+    >
+      <legend>${`${processLabel(state)}${state.required ? '*' : ''}`}</legend>
+      <div class="enum-checkbox-options">
+        ${map(
+          choices,
+          option => html`
+            <wa-checkbox
+              .checked=${selected.includes(option.const)}
+              ?disabled=${disabled}
+              @change=${inputListener(state.uiSchema, 'checked', checked => {
+                const current = resolveDataSchema(value, state.uiSchema.scope);
+                const selection = Array.isArray(current) ? current : [];
+                return checked
+                  ? [...new Set([...selection, option.const])]
+                  : selection.filter(entry => entry !== option.const);
+              })}
+              >${option.title}</wa-checkbox
+            >
+          `,
+        )}
+      </div>
+      ${when(
+        state.schema.description,
+        () => html`<div id="checkbox-hint" class="help-text">${state.schema.description}</div>`,
+      )}
+      ${when(
+        showError,
+        () =>
+          html`<div id="checkbox-error" class="error">
+            ${state.validationMessage ?? error?.error}
+          </div>`,
+      )}
+    </fieldset>
+  `;
 };
 
 export { enumToOneOf } from '../helpers/enumToOneOf.js';

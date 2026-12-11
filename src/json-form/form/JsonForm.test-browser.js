@@ -224,6 +224,213 @@ describe('json-form controls', () => {
   });
 });
 
+describe('json-form checkbox choices', () => {
+  const schema = {
+    type: 'object',
+    properties: {
+      fruits: {
+        type: 'array',
+        title: 'Choose fruits',
+        description: 'Select all that apply.',
+        items: { type: 'string', enum: ['apple', 'orange', 'pear'] },
+        minItems: 1,
+      },
+    },
+    required: ['fruits'],
+  };
+  const uiSchema = {
+    type: 'Control',
+    scope: '#/properties/fruits',
+    options: { format: 'checkbox' },
+  };
+
+  it('shows preselected enum choices vertically with a group label and hint', async () => {
+    const el = await fixture(html`
+      <json-form
+        .schema=${schema}
+        .uiSchema=${uiSchema}
+        .value=${{ fruits: ['orange'] }}
+      ></json-form>
+    `);
+    const group = el.shadowRoot.querySelector('fieldset');
+    const checkboxes = [...group.querySelectorAll('wa-checkbox')];
+    await Promise.all(checkboxes.map(checkbox => checkbox.updateComplete));
+
+    expect(el.shadowRoot.querySelector('owc-autocomplete')).to.not.exist;
+    expect(group.querySelector('legend').textContent).to.equal('Choose fruits:*');
+    expect(checkboxes.map(checkbox => checkbox.textContent.trim())).to.deep.equal([
+      'apple',
+      'orange',
+      'pear',
+    ]);
+    expect(checkboxes.map(checkbox => checkbox.checked)).to.deep.equal([false, true, false]);
+    expect(checkboxes[1].getBoundingClientRect().top).to.be.at.least(
+      checkboxes[0].getBoundingClientRect().bottom,
+    );
+    expect(group.querySelector('#checkbox-hint').textContent).to.equal('Select all that apply.');
+    expect(group.getAttribute('aria-describedby')).to.equal('checkbox-hint');
+    await expect(el).to.be.accessible();
+  });
+
+  it('adds and removes selections, emits array values, and validates after clearing', async () => {
+    const el = await fixture(html`<json-form .schema=${schema} .uiSchema=${uiSchema}></json-form>`);
+    const checkboxes = [...el.shadowRoot.querySelectorAll('wa-checkbox')];
+    await Promise.all(checkboxes.map(checkbox => checkbox.updateComplete));
+    const events = [];
+    el.addEventListener('formDataChange', event => events.push(event));
+
+    checkboxes[0].click();
+    await oneEvent(el, 'formDataChange');
+    expect(el.value.fruits).to.deep.equal(['apple']);
+    expect(el.validatorState.valid).to.be.true;
+
+    checkboxes[1].click();
+    await oneEvent(el, 'formDataChange');
+    expect(el.value.fruits).to.deep.equal(['apple', 'orange']);
+
+    checkboxes[0].click();
+    await oneEvent(el, 'formDataChange');
+    expect(el.value.fruits).to.deep.equal(['orange']);
+
+    checkboxes[1].click();
+    await oneEvent(el, 'formDataChange');
+    await el.updateComplete;
+    expect(el.value.fruits).to.deep.equal([]);
+    expect(events.map(event => event.value)).to.deep.equal([
+      ['apple'],
+      ['apple', 'orange'],
+      ['orange'],
+      [],
+    ]);
+    expect(events.every(event => event.path === '#/properties/fruits')).to.be.true;
+    expect(el.validatorState.valid).to.be.false;
+    expect(el.shadowRoot.querySelector('fieldset').classList.contains('invalid')).to.be.true;
+    expect(el.shadowRoot.querySelector('.error')).to.exist;
+    expect(el.getFirstInvalid()).to.equal(el);
+  });
+
+  it('uses oneOf titles and preserves numeric, boolean, and null values at nested scopes', async () => {
+    const el = await fixture(html`
+      <json-form
+        .schema=${{
+          type: 'object',
+          properties: {
+            settings: {
+              type: 'object',
+              properties: {
+                choices: {
+                  type: 'array',
+                  items: {
+                    oneOf: [
+                      { const: 1, title: 'One' },
+                      { const: false, title: 'No' },
+                      { const: null, title: 'None' },
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        }}
+        .uiSchema=${{
+          ...uiSchema,
+          scope: '#/properties/settings/properties/choices',
+        }}
+        .value=${{ settings: { choices: [false, null] } }}
+      ></json-form>
+    `);
+    const checkboxes = [...el.shadowRoot.querySelectorAll('wa-checkbox')];
+    await Promise.all(checkboxes.map(checkbox => checkbox.updateComplete));
+    expect(checkboxes.map(checkbox => checkbox.textContent.trim())).to.deep.equal([
+      'One',
+      'No',
+      'None',
+    ]);
+    expect(checkboxes.map(checkbox => checkbox.checked)).to.deep.equal([false, true, true]);
+    checkboxes[0].click();
+    await oneEvent(el, 'formDataChange');
+    checkboxes[1].click();
+    await oneEvent(el, 'formDataChange');
+    expect(el.value.settings.choices).to.deep.equal([null, 1]);
+  });
+
+  it('updates checked states when the form value is replaced externally', async () => {
+    const el = await fixture(html`
+      <json-form
+        .schema=${schema}
+        .uiSchema=${uiSchema}
+        .value=${{ fruits: ['apple'] }}
+      ></json-form>
+    `);
+    el.value = { fruits: ['pear'] };
+    await el.updateComplete;
+    const checkboxes = [...el.shadowRoot.querySelectorAll('wa-checkbox')];
+    expect(checkboxes.map(checkbox => checkbox.checked)).to.deep.equal([false, false, true]);
+  });
+
+  it('shows missing-value errors when forceErrors is enabled', async () => {
+    const el = await fixture(
+      html`<json-form lang="de" .schema=${schema} .uiSchema=${uiSchema}></json-form>`,
+    );
+    expect(el.shadowRoot.querySelector('.error')).to.not.exist;
+    el.forceErrors = true;
+    await el.updateComplete;
+    const group = el.shadowRoot.querySelector('fieldset');
+    expect(group.getAttribute('aria-invalid')).to.equal('true');
+    expect(group.getAttribute('aria-describedby')).to.equal('checkbox-hint checkbox-error');
+    expect(group.querySelector('#checkbox-error').textContent.trim()).to.equal(
+      'Bitte dieses Feld ausfüllen.',
+    );
+  });
+
+  for (const mode of ['readonly option', 'readonly form', 'DISABLE rule']) {
+    it(`disables every checkbox for a ${mode}`, async () => {
+      const el = await fixture(html`
+        <json-form
+          .schema=${schema}
+          .uiSchema=${{
+            ...uiSchema,
+            options: { ...uiSchema.options, readonly: mode === 'readonly option' },
+            ...(mode === 'DISABLE rule'
+              ? {
+                  rule: {
+                    effect: 'DISABLE',
+                    condition: { scope: '#/properties/fruits', schema: { const: ['apple'] } },
+                  },
+                }
+              : {}),
+          }}
+          .value=${{ fruits: ['apple'] }}
+          .readonly=${mode === 'readonly form'}
+        ></json-form>
+      `);
+      const checkboxes = [...el.shadowRoot.querySelectorAll('wa-checkbox')];
+      await Promise.all(checkboxes.map(checkbox => checkbox.updateComplete));
+      expect(checkboxes.every(checkbox => checkbox.disabled)).to.be.true;
+      checkboxes[0].click();
+      await checkboxes[0].updateComplete;
+      expect(el.value.fruits).to.deep.equal(['apple']);
+    });
+  }
+
+  it('hides the entire group when a HIDE rule matches', async () => {
+    const el = await fixture(html`
+      <json-form
+        .schema=${schema}
+        .uiSchema=${{
+          ...uiSchema,
+          rule: {
+            effect: 'HIDE',
+            condition: { scope: '#/properties/fruits', schema: { const: ['apple'] } },
+          },
+        }}
+        .value=${{ fruits: ['apple'] }}
+      ></json-form>
+    `);
+    expect(getComputedStyle(el.shadowRoot.querySelector('fieldset')).display).to.equal('none');
+  });
+});
+
 describe('json-form data flow', () => {
   it('updates its value and fires formDataChange when the user types', async () => {
     const el = await fixture(html`
