@@ -68,16 +68,16 @@ export function layoutRenderer(
     return html``;
   }
   return html`<${staticTag}
-      .schema=${schema}
-      .uiSchema=${processedUiSchema}
-      .value=${value}
-      .renderers=${processedRenderers}
-      .layouts=${layouts}
-      .validatorState=${validatorState}
-      ?forceErrors=${forceErrors}
-      ?readonly=${readonly}
-      .mode=${mode}
-    ></${staticTag}>`;
+    .schema=${schema}
+    .uiSchema=${processedUiSchema}
+    .value=${value}
+    .renderers=${processedRenderers}
+    .layouts=${layouts}
+    .validatorState=${validatorState}
+    ?forceErrors=${forceErrors}
+    ?readonly=${readonly}
+    .mode=${mode}
+  ></${staticTag}>`;
 }
 
 /**

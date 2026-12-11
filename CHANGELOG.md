@@ -15,7 +15,7 @@
   `lang="de"` once `@open-wc/components/register/de.js` is loaded. `emptyLabel` and
   `unavailableLabel` now default to an empty string and, when set, still override the localized
   messages. To keep the previous German text without registering German, set `empty-label="Keine
-Daten"` and `unavailable-label="Nicht verfügbar"`.
+  Daten"` and `unavailable-label="Nicht verfügbar"`.
 
 ## 0.4.2
 

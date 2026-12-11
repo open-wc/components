@@ -29,4 +29,8 @@ export type JsonFilter = {
 export type NestedJsonFilters = Array<JsonFilter | NestedJsonFilters>;
 
 export type SqlPrimitive =
-  string | number | boolean | { from: string; to: string } | { from: number; to: number };
+  | string
+  | number
+  | boolean
+  | { from: string; to: string }
+  | { from: number; to: number };

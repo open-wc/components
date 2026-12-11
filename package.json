@@ -3,35 +3,25 @@
   "version": "0.4.4",
   "description": "Reusable web components and helpers for data, forms, and workflow interfaces.",
   "keywords": [
-    "web components",
-    "custom elements",
+    "autocomplete",
     "components",
-    "table",
+    "custom elements",
     "rich table",
-    "autocomplete"
+    "table",
+    "web components"
   ],
-  "license": "MIT",
-  "author": "Open Web Components",
-  "type": "module",
-  "publishConfig": {
-    "access": "public"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/open-wc/components.git"
-  },
   "homepage": "https://components.open-wc.org/",
   "bugs": {
     "url": "https://github.com/open-wc/components/issues"
   },
+  "license": "MIT",
+  "author": "Open Web Components",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/open-wc/components.git"
+  },
   "funding": {
     "url": "https://opencollective.com/modern-web"
-  },
-  "exports": {
-    "./*": {
-      "types": "./dist-types/exports/*",
-      "default": "./exports/*"
-    }
   },
   "files": [
     "CHANGELOG.md",
@@ -49,6 +39,16 @@
     "!**/*.test-browser.*",
     "!dist-types/tsconfig.tsbuildinfo"
   ],
+  "type": "module",
+  "exports": {
+    "./*": {
+      "types": "./dist-types/exports/*",
+      "default": "./exports/*"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "rocket build",
     "clear": "npm run clear:wireit && npm run clear:types && npm run clear:generated",
@@ -68,34 +68,6 @@
     "release": "changeset publish",
     "version:release": "changeset version && npm install --package-lock-only --ignore-scripts",
     "deploy": "netlify deploy --prod --context production"
-  },
-  "dependencies": {
-    "@awesome.me/webawesome": "^3.14.0",
-    "@cfworker/json-schema": "^4.1.6",
-    "@giuseppe-scotto-lavina/html-in-canvas-polyfill": "^1.0.4",
-    "@open-wc/lit-helpers": "^0.7.0",
-    "@open-wc/scoped-elements": "2.1.5",
-    "countup.js": "^2.9.0",
-    "lit": "^3.3.1"
-  },
-  "devDependencies": {
-    "@changesets/cli": "^3.0.3",
-    "@open-wc/testing": "^5.0.0",
-    "@rocket/js": "^0.3.1",
-    "@types/node": "^24.19.2",
-    "@web/dev-server": "^1.0.1",
-    "@web/mocks": "^3.0.1",
-    "@web/test-runner": "^1.0.1",
-    "@web/test-runner-commands": "^1.0.3",
-    "@web/test-runner-playwright": "^1.0.2",
-    "@webcomponents/scoped-custom-element-registry": "^0.0.10",
-    "esbuild": "^0.28.2",
-    "eslint-plugin-no-only-tests": "^3.4.0",
-    "netlify-cli": "^27.19.0",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.97.0",
-    "typescript": "6.0.3",
-    "wireit": "^0.15.0"
   },
   "wireit": {
     "test": {
@@ -137,5 +109,33 @@
         "dist-types/**"
       ]
     }
+  },
+  "dependencies": {
+    "@awesome.me/webawesome": "^3.14.0",
+    "@cfworker/json-schema": "^4.1.6",
+    "@giuseppe-scotto-lavina/html-in-canvas-polyfill": "^1.0.4",
+    "@open-wc/lit-helpers": "^0.7.0",
+    "@open-wc/scoped-elements": "2.1.5",
+    "countup.js": "^2.9.0",
+    "lit": "^3.3.1"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.0.3",
+    "@open-wc/testing": "^5.0.0",
+    "@rocket/js": "^0.3.1",
+    "@types/node": "^24.19.2",
+    "@web/dev-server": "^1.0.1",
+    "@web/mocks": "^3.0.1",
+    "@web/test-runner": "^1.0.1",
+    "@web/test-runner-commands": "^1.0.3",
+    "@web/test-runner-playwright": "^1.0.2",
+    "@webcomponents/scoped-custom-element-registry": "^0.0.10",
+    "esbuild": "^0.28.2",
+    "eslint-plugin-no-only-tests": "^3.4.0",
+    "netlify-cli": "^27.19.0",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.97.0",
+    "typescript": "6.0.3",
+    "wireit": "^0.15.0"
   }
 }

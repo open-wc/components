@@ -810,8 +810,11 @@ export class OwcPinboard extends ScopedElementsMixin(LitElement) {
    * @param {CardPosition} position
    */
   #itemAt({ list, index }) {
-    return /** @type {HTMLElement | undefined} */ (
-      this.#listElement(list)?.querySelector(`:scope > [aria-posinset="${index + 1}"]`) ?? undefined
+    return (
+      /** @type {HTMLElement | undefined} */ (
+        this.#listElement(list)?.querySelector(`:scope > [aria-posinset="${index + 1}"]`) ??
+        undefined
+      )
     );
   }
 

@@ -43,9 +43,11 @@ function rowContainers(el) {
  * @param {number} index
  */
 function rowContainerAt(el, index) {
-  return /** @type {HTMLElement | undefined} */ (
-    el.shadowRoot?.querySelector(`.row[data-index="${index}"]`)?.closest('.row-container') ??
+  return (
+    /** @type {HTMLElement | undefined} */ (
+      el.shadowRoot?.querySelector(`.row[data-index="${index}"]`)?.closest('.row-container') ??
       undefined
+    )
   );
 }
 
