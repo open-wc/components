@@ -261,6 +261,39 @@ export class JsonForm extends ScopedElementsMixin(LitElement) {
         line-height: 1;
       }
 
+      .enum-checkboxes {
+        border: 0;
+        margin: 0;
+        padding: 0;
+        min-inline-size: 0;
+      }
+
+      .enum-checkboxes legend {
+        padding: 0;
+        color: var(--wa-form-control-label-color);
+        font-weight: var(--wa-form-control-label-font-weight);
+        line-height: var(--wa-form-control-label-line-height);
+        margin-block-end: 0.5em;
+      }
+
+      .enum-checkbox-options {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5em;
+      }
+
+      .enum-checkboxes .help-text {
+        color: var(--wa-form-control-hint-color);
+        font-size: var(--wa-font-size-smaller);
+        font-weight: var(--wa-form-control-hint-font-weight);
+        line-height: var(--wa-form-control-hint-line-height);
+        margin-block-start: 0.5em;
+      }
+
+      .enum-checkboxes.invalid legend {
+        color: var(--wa-color-danger-40);
+      }
+
       span[slot='help-text'] {
         display: block;
       }

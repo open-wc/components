@@ -430,6 +430,48 @@ export const multiselect = () =>
   ></json-form>`;
 ```
 
+### Vertical checkboxes
+
+Set `options.format` to `'checkbox'` on an array control to show every choice in a vertical
+list of checkboxes. This works with both `items.enum` and `items.oneOf`; `oneOf` uses each
+option's `title` as the label and preserves its `const` value in the selected array.
+Autocomplete remains the default when this option is omitted. This option applies to the
+default renderers.
+
+```js demo
+export const checkboxChoices = () =>
+  html`<json-form
+    @formDataChange=${ev => console.log(ev.target.value)}
+    .schema=${{
+      type: 'object',
+      properties: {
+        permissions: {
+          type: 'array',
+          title: 'Permissions',
+          description: 'Select all permissions that apply.',
+          items: {
+            type: 'string',
+            oneOf: [
+              { const: 'read', title: 'Read documents' },
+              { const: 'write', title: 'Edit documents' },
+              { const: 'share', title: 'Share documents' },
+            ],
+          },
+          minItems: 1,
+          uniqueItems: true,
+        },
+      },
+      required: ['permissions'],
+    }}
+    .uiSchema=${{
+      type: 'Control',
+      scope: '#/properties/permissions',
+      options: { format: 'checkbox' },
+    }}
+    .value=${{ permissions: ['read'] }}
+  ></json-form>`;
+```
+
 ## Options
 
 ```js demo
@@ -546,6 +588,7 @@ Supported uiSchema options:
 - rating: `{true}` for numbers: renders a star-rating. You can set the boundaries with the `minimum` and `maximum` properties in the normal schema.
 - multi: `{true}` for strings: renders a textarea instead of an input
 - format: `{"radio"}` for single-select enums: renders a radio group
+- format: `{"checkbox"}` for arrays with `items.enum` or `items.oneOf`: renders choices vertically with checkboxes
 
 ## Layouts
 
