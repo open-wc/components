@@ -78,11 +78,26 @@ rules, and custom options rather than the broader JSON Forms model.
 ## Features
 
 - Controls: `string`, `boolean`, `number`, `integer` plus the string formats `date`, `time` and `datetime`; text controls support single- and multi-field `autofill` presets
-- Single- and multi-select via `enum`/`oneOf` (autocomplete or radio group)
+- Single- and multi-select via `enum`/`oneOf` (autocomplete, radio group, or vertical checkboxes)
 - Layouts: `VerticalLayout`, `HorizontalLayout`, `GroupLayout`, `TabLayout`, `DetailsLayout`, `ArrayLayout`, `CheckboxComboLayout` and caller-supplied components via `layouts`
 - `Label` and `Separator` elements
 - Rules on controls and layouts: `SHOW`, `HIDE`, `ENABLE`, `DISABLE`
 - `readonly` forms, a `schema` display mode, custom renderers and click-editable renderers
+
+For array controls with `items.enum` or `items.oneOf`, set `options.format` to `'checkbox'`
+in the UI schema to show all choices vertically:
+
+```js
+const uiSchema = {
+  type: 'Control',
+  scope: '#/properties/permissions',
+  options: { format: 'checkbox' },
+};
+```
+
+Each checkbox adds or removes its original enum/const value from the array. Autocomplete
+remains the default; single-select controls can use `options: { format: 'radio' }`.
+The checkbox format is supported by the default renderers.
 
 For the full documentation with live demos see [JsonForm.rocket.md](./JsonForm.rocket.md)
 (`/json-form` on the docs site).

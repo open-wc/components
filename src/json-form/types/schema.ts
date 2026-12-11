@@ -62,6 +62,7 @@ export interface UISchemaOptions {
   autofill?: AutofillOption[];
   danger?: boolean;
   fallbackValue?: string;
+  /** 'radio' for single choices, 'checkbox' for vertical multiple choices; custom formats are allowed. */
   format?: string;
   formatter?: string;
   formatterScope?: string;
