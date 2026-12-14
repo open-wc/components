@@ -433,10 +433,13 @@ export const multiselect = () =>
 ### Vertical checkboxes
 
 Set `options.format` to `'checkbox'` on an array control to show every choice in a vertical
-list of checkboxes. This works with both `items.enum` and `items.oneOf`; `oneOf` uses each
-option's `title` as the label and preserves its `const` value in the selected array.
-Autocomplete remains the default when this option is omitted. This option applies to the
-default renderers.
+list of checkboxes. The default renderers support `items.enum` and `items.oneOf` choices
+with a `const` value. Each `oneOf` choice uses its `title` as the label, falling back to
+the value when the title is missing. Omit the format to use autocomplete.
+
+Checking a choice appends its original value. Unchecking it removes all occurrences of
+that value and preserves the order and duplicates of other values. Saved choices that
+are no longer available stay checked and marked as unavailable until you uncheck them.
 
 ```js demo
 export const checkboxChoices = () =>
@@ -470,6 +473,48 @@ export const checkboxChoices = () =>
     }}
     .value=${{ permissions: ['read'] }}
   ></json-form>`;
+```
+
+### Unavailable checkbox choices
+
+The saved contact preferences include **Email** and **Fax**, but the current schema only
+offers **Email** and **Text message**. Uncheck **Fax (no longer available)** to clear the
+validation error and keep Email selected. Use **Reset example** to try again.
+
+```js demo
+export const unavailableCheckboxChoice = () => {
+  const savedValue = () => ({ contactMethods: ['Email', 'Fax'] });
+
+  function resetExample(event) {
+    const form = event.currentTarget.closest('section').querySelector('json-form');
+    form.value = savedValue();
+    form.validate();
+  }
+
+  return html`
+    <section aria-label="Saved contact preferences">
+      <json-form
+        .schema=${{
+          type: 'object',
+          properties: {
+            contactMethods: {
+              type: 'array',
+              title: 'Contact methods',
+              items: { type: 'string', enum: ['Email', 'Text message'] },
+            },
+          },
+        }}
+        .uiSchema=${{
+          type: 'Control',
+          scope: '#/properties/contactMethods',
+          options: { format: 'checkbox' },
+        }}
+        .value=${savedValue()}
+      ></json-form>
+      <wa-button style="margin-block-start: 1rem" @click=${resetExample}>Reset example</wa-button>
+    </section>
+  `;
+};
 ```
 
 ## Options

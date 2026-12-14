@@ -244,6 +244,20 @@ describe('json-form checkbox choices', () => {
     options: { format: 'checkbox' },
   };
 
+  async function getCheckboxes(form) {
+    await form.updateComplete;
+    const checkboxes = [...form.shadowRoot.querySelectorAll('wa-checkbox')];
+    await Promise.all(checkboxes.map(checkbox => checkbox.updateComplete));
+    return checkboxes;
+  }
+
+  async function toggleCheckbox(form, checkbox) {
+    const changed = oneEvent(form, 'formDataChange');
+    checkbox.click();
+    await changed;
+    await form.updateComplete;
+  }
+
   it('shows preselected enum choices vertically with a group label and hint', async () => {
     const el = await fixture(html`
       <json-form
@@ -253,8 +267,7 @@ describe('json-form checkbox choices', () => {
       ></json-form>
     `);
     const group = el.shadowRoot.querySelector('fieldset');
-    const checkboxes = [...group.querySelectorAll('wa-checkbox')];
-    await Promise.all(checkboxes.map(checkbox => checkbox.updateComplete));
+    const checkboxes = await getCheckboxes(el);
 
     expect(el.shadowRoot.querySelector('owc-autocomplete')).to.not.exist;
     expect(group.querySelector('legend').textContent).to.equal('Choose fruits:*');
@@ -274,27 +287,21 @@ describe('json-form checkbox choices', () => {
 
   it('adds and removes selections, emits array values, and validates after clearing', async () => {
     const el = await fixture(html`<json-form .schema=${schema} .uiSchema=${uiSchema}></json-form>`);
-    const checkboxes = [...el.shadowRoot.querySelectorAll('wa-checkbox')];
-    await Promise.all(checkboxes.map(checkbox => checkbox.updateComplete));
+    const checkboxes = await getCheckboxes(el);
     const events = [];
     el.addEventListener('formDataChange', event => events.push(event));
 
-    checkboxes[0].click();
-    await oneEvent(el, 'formDataChange');
+    await toggleCheckbox(el, checkboxes[0]);
     expect(el.value.fruits).to.deep.equal(['apple']);
     expect(el.validatorState.valid).to.be.true;
 
-    checkboxes[1].click();
-    await oneEvent(el, 'formDataChange');
+    await toggleCheckbox(el, checkboxes[1]);
     expect(el.value.fruits).to.deep.equal(['apple', 'orange']);
 
-    checkboxes[0].click();
-    await oneEvent(el, 'formDataChange');
+    await toggleCheckbox(el, checkboxes[0]);
     expect(el.value.fruits).to.deep.equal(['orange']);
 
-    checkboxes[1].click();
-    await oneEvent(el, 'formDataChange');
-    await el.updateComplete;
+    await toggleCheckbox(el, checkboxes[1]);
     expect(el.value.fruits).to.deep.equal([]);
     expect(events.map(event => event.value)).to.deep.equal([
       ['apple'],
@@ -307,6 +314,69 @@ describe('json-form checkbox choices', () => {
     expect(el.shadowRoot.querySelector('fieldset').classList.contains('invalid')).to.be.true;
     expect(el.shadowRoot.querySelector('.error')).to.exist;
     expect(el.getFirstInvalid()).to.equal(el);
+  });
+
+  it('keeps duplicates and ordering when toggling another choice', async () => {
+    const el = await fixture(html`
+      <json-form
+        .schema=${schema}
+        .uiSchema=${uiSchema}
+        .value=${{ fruits: ['pear', 'apple', 'pear'] }}
+      ></json-form>
+    `);
+    const [, orange] = await getCheckboxes(el);
+    await toggleCheckbox(el, orange);
+    expect(el.value.fruits).to.deep.equal(['pear', 'apple', 'pear', 'orange']);
+    await toggleCheckbox(el, orange);
+    expect(el.value.fruits).to.deep.equal(['pear', 'apple', 'pear']);
+  });
+
+  it('lets users remove unavailable selections without losing other values', async () => {
+    const el = await fixture(html`
+      <json-form
+        lang="de"
+        .schema=${schema}
+        .uiSchema=${uiSchema}
+        .value=${{ fruits: ['plum', 'pear', 'lime'] }}
+      ></json-form>
+    `);
+    const [apple, , , plum, lime] = await getCheckboxes(el);
+    expect(el.validatorState.valid).to.be.false;
+    expect(plum.checked).to.be.true;
+    expect(plum.textContent.trim()).to.equal('plum (nicht mehr verfügbar)');
+    await toggleCheckbox(el, apple);
+    expect(el.value.fruits).to.deep.equal(['plum', 'pear', 'lime', 'apple']);
+    await toggleCheckbox(el, plum);
+    expect(el.value.fruits).to.deep.equal(['pear', 'lime', 'apple']);
+    expect(lime.checked).to.be.true;
+    expect(el.validatorState.valid).to.be.false;
+    await toggleCheckbox(el, lime);
+    expect(el.value.fruits).to.deep.equal(['pear', 'apple']);
+    expect(el.validatorState.valid).to.be.true;
+    expect(el.shadowRoot.querySelector('.error')).to.not.exist;
+    expect(await getCheckboxes(el)).to.have.length(3);
+  });
+
+  it('labels untitled oneOf choices with their original values', async () => {
+    const el = await fixture(html`
+      <json-form
+        .schema=${{
+          type: 'object',
+          properties: {
+            fruits: {
+              type: 'array',
+              items: { oneOf: [{ const: false }, { const: 0 }, { const: null }] },
+            },
+          },
+        }}
+        .uiSchema=${uiSchema}
+      ></json-form>
+    `);
+    const checkboxes = await getCheckboxes(el);
+    expect(checkboxes.map(box => box.textContent.trim())).to.deep.equal(['false', '0', 'null']);
+    await expect(el).to.be.accessible();
+    await toggleCheckbox(el, checkboxes[0]);
+    expect(el.value.fruits).to.deep.equal([false]);
   });
 
   it('uses oneOf titles and preserves numeric, boolean, and null values at nested scopes', async () => {
@@ -339,18 +409,15 @@ describe('json-form checkbox choices', () => {
         .value=${{ settings: { choices: [false, null] } }}
       ></json-form>
     `);
-    const checkboxes = [...el.shadowRoot.querySelectorAll('wa-checkbox')];
-    await Promise.all(checkboxes.map(checkbox => checkbox.updateComplete));
+    const checkboxes = await getCheckboxes(el);
     expect(checkboxes.map(checkbox => checkbox.textContent.trim())).to.deep.equal([
       'One',
       'No',
       'None',
     ]);
     expect(checkboxes.map(checkbox => checkbox.checked)).to.deep.equal([false, true, true]);
-    checkboxes[0].click();
-    await oneEvent(el, 'formDataChange');
-    checkboxes[1].click();
-    await oneEvent(el, 'formDataChange');
+    await toggleCheckbox(el, checkboxes[0]);
+    await toggleCheckbox(el, checkboxes[1]);
     expect(el.value.settings.choices).to.deep.equal([null, 1]);
   });
 
@@ -364,7 +431,7 @@ describe('json-form checkbox choices', () => {
     `);
     el.value = { fruits: ['pear'] };
     await el.updateComplete;
-    const checkboxes = [...el.shadowRoot.querySelectorAll('wa-checkbox')];
+    const checkboxes = await getCheckboxes(el);
     expect(checkboxes.map(checkbox => checkbox.checked)).to.deep.equal([false, false, true]);
   });
 
@@ -404,8 +471,7 @@ describe('json-form checkbox choices', () => {
           .readonly=${mode === 'readonly form'}
         ></json-form>
       `);
-      const checkboxes = [...el.shadowRoot.querySelectorAll('wa-checkbox')];
-      await Promise.all(checkboxes.map(checkbox => checkbox.updateComplete));
+      const checkboxes = await getCheckboxes(el);
       expect(checkboxes.every(checkbox => checkbox.disabled)).to.be.true;
       checkboxes[0].click();
       await checkboxes[0].updateComplete;

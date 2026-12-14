@@ -120,6 +120,7 @@ export const de = {
   tableSearch: 'Suche',
   jsonFormArrayAddCard: 'Eintrag hinzufügen',
   jsonFormRenderSyncWarning: 'Wert wird nicht automatisch synchronisiert',
+  jsonFormUnavailableChoice: 'nicht mehr verfügbar',
   jsonFormErrorInvalid: 'Bitte diese Eingabe prüfen.',
   jsonFormErrorRequired: 'Bitte dieses Feld ausfüllen.',
   jsonFormErrorNumber: 'Bitte eine Zahl eingeben.',

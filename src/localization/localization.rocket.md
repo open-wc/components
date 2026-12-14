@@ -46,6 +46,8 @@ const validationTerms = {
 
 ## Other component terms
 
+`jsonFormUnavailableChoice` labels saved checkbox selections that are no longer available.
+
 The following English language pack lists the other component terms:
 
 ```js
