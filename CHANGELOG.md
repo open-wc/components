@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.6
+
+### Patch Changes
+
+- 4f7aed5: Add `options.format: 'checkbox'` to the default JSON Form renderers for array controls with `items.enum` or `items.oneOf`, showing all choices vertically with checkboxes. Autocomplete remains the default.
+
 ## 0.4.5
 
 ### Patch Changes
