@@ -95,8 +95,9 @@ const uiSchema = {
 };
 ```
 
-Each checkbox adds or removes its original enum/const value from the array. Autocomplete
-remains the default; single-select controls can use `options: { format: 'radio' }`.
+Each checkbox adds or removes its original enum/const value from the array. Untitled
+`oneOf` choices display their value. Uncheck an unavailable saved choice to remove it.
+Autocomplete remains the default. Single-select controls can use `options: { format: 'radio' }`.
 The checkbox format is supported by the default renderers.
 
 For the full documentation with live demos see [JsonForm.rocket.md](./JsonForm.rocket.md)

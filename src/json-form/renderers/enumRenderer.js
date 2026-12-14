@@ -1,5 +1,6 @@
 import { classMap } from 'lit/directives/class-map.js';
 import { map } from 'lit/directives/map.js';
+import { repeat } from 'lit/directives/repeat.js';
 import { html, unsafeStatic } from 'lit/static-html.js';
 
 import '@awesome.me/webawesome/dist/components/option/option.js';
@@ -147,7 +148,9 @@ const renderCheckboxes = (state, ruleOptions, value) => {
   const items = /**@type {import("../types/schema.js").JsonSchema7} */ (state.schema.items);
   const choices = items.oneOf ?? enumToOneOf(items.enum);
   const currentValue = resolveDataSchema(value, state.uiSchema.scope);
-  const selected = Array.isArray(currentValue) ? currentValue : [];
+  const selected = new Set(Array.isArray(currentValue) ? currentValue : []);
+  const available = new Set(choices.map(option => option.const));
+  const unavailable = [...selected].filter(entry => !available.has(entry));
   const error = getError(state.uiSchema, state.validatorState);
   const showError = (currentValue !== null || state.forceErrors) && Boolean(error);
   const disabled = ruleOptions.disabled || state.uiSchema.options?.readonly || false;
@@ -157,6 +160,35 @@ const renderCheckboxes = (state, ruleOptions, value) => {
   ]
     .filter(Boolean)
     .join(' ');
+
+  /** @param {import('../types/schema.js').JsonSchema7} option */
+  function renderChoice(option) {
+    const entry = option.const;
+    const label = option.title?.trim() || String(entry).trim() || JSON.stringify(entry);
+    const suffix =
+      !available.has(entry) && state.unavailableChoiceLabel
+        ? ` (${state.unavailableChoiceLabel})`
+        : '';
+
+    /** @param {boolean} checked */
+    function updateSelection(checked) {
+      const current = resolveDataSchema(value, state.uiSchema.scope);
+      const selection = Array.isArray(current) ? current : [];
+      if (!checked) {
+        return selection.filter(item => item !== entry);
+      }
+      return selection.includes(entry) ? selection : [...selection, entry];
+    }
+
+    return html`
+      <wa-checkbox
+        .checked=${selected.has(entry)}
+        ?disabled=${disabled}
+        @change=${inputListener(state.uiSchema, 'checked', updateSelection)}
+        >${label}${suffix}</wa-checkbox
+      >
+    `;
+  }
 
   return html`
     <fieldset
@@ -171,23 +203,7 @@ const renderCheckboxes = (state, ruleOptions, value) => {
     >
       <legend>${`${processLabel(state)}${state.required ? '*' : ''}`}</legend>
       <div class="enum-checkbox-options">
-        ${map(
-          choices,
-          option => html`
-            <wa-checkbox
-              .checked=${selected.includes(option.const)}
-              ?disabled=${disabled}
-              @change=${inputListener(state.uiSchema, 'checked', checked => {
-                const current = resolveDataSchema(value, state.uiSchema.scope);
-                const selection = Array.isArray(current) ? current : [];
-                return checked
-                  ? [...new Set([...selection, option.const])]
-                  : selection.filter(entry => entry !== option.const);
-              })}
-              >${option.title}</wa-checkbox
-            >
-          `,
-        )}
+        ${repeat([...choices, ...enumToOneOf(unavailable)], option => option.const, renderChoice)}
       </div>
       ${when(
         state.schema.description,

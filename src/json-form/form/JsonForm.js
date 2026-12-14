@@ -383,6 +383,10 @@ export class JsonForm extends ScopedElementsMixin(LitElement) {
           schema,
           uiSchema: typedUiSchema,
           validatorState: this.validatorState,
+          unavailableChoiceLabel:
+            typedUiSchema.options?.format === 'checkbox'
+              ? this.#localize.term('jsonFormUnavailableChoice')
+              : undefined,
           validationMessage: formatValidationError(getError(typedUiSchema, this.validatorState), {
             schema: this.schema,
             localize: this.#localize,

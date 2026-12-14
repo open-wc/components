@@ -42,6 +42,7 @@ export interface State {
   validatorState: ValidationResult;
   /** Localized field message. Raw errors remain available in validatorState. */
   validationMessage?: string;
+  unavailableChoiceLabel?: string;
   required: boolean;
   renderers?: RendererRecord;
   forceErrors: boolean;

@@ -120,6 +120,7 @@ export const en = {
   tableSearch: 'Search',
   jsonFormArrayAddCard: 'Add Entry',
   jsonFormRenderSyncWarning: 'Value is not automatically synchronized',
+  jsonFormUnavailableChoice: 'no longer available',
   jsonFormErrorInvalid: 'Please check this value.',
   jsonFormErrorRequired: 'Please fill in this field.',
   jsonFormErrorNumber: 'Please enter a number.',
